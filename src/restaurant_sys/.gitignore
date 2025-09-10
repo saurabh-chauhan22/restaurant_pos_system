@@ -1,0 +1,69 @@
+# Python bytecode
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+
+# Virtual environments
+**/.venv/
+**/venv/
+**/env/
+**/.env/
+**/dev_venv/
+
+# Environment variables
+**/.env
+**/.env.*
+.env
+.env.*
+
+# Build and packaging
+**/build/
+**/dist/
+**/*.egg-info/
+**/.eggs/
+**/pip-wheel-metadata/
+
+# Django specific
+**/db.sqlite3
+**/db.sqlite3-journal
+**/local_settings.py
+**/staticfiles/
+**/media/
+
+# Django migrations (keep package initializer)
+**/migrations/*.py
+!**/migrations/__init__.py
+
+# Logs and runtime
+**/*.log
+**/logs/
+**/tmp/
+**/run/
+
+# Testing and coverage
+**/.pytest_cache/
+**/.tox/
+**/.nox/
+**/.coverage
+**/.coverage.*
+**/coverage.xml
+**/htmlcov/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.pytype/
+
+# IDE/editor
+**/.vscode/
+**/.idea/
+**/*.code-workspace
+
+# OS files
+**/.DS_Store
+**/Thumbs.db
+**/Desktop.ini
+
+# Node/npm (if present for frontend tooling)
+**/node_modules/
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
