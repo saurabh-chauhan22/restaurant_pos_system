@@ -16,6 +16,11 @@
 .env
 .env.*
 
+# Configuration files
+**/.conf
+.conf
+config/.conf
+
 # Build and packaging
 **/build/
 **/dist/

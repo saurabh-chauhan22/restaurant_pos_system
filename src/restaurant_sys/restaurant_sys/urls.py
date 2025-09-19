@@ -17,6 +17,7 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
+from django.conf import settings
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -25,3 +26,9 @@ urlpatterns = [
     path('orders/', include('orders.urls')),   # orders app
     path('payments/', include('payments.urls')),   # payments app
 ]
+
+# Include Django Debug Toolbar URLs in development
+if settings.DEBUG and 'debug_toolbar' in settings.INSTALLED_APPS:
+    urlpatterns += [
+        path('__debug__/', include('debug_toolbar.urls')),
+    ]

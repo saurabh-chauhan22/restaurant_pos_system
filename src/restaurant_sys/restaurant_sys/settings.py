@@ -10,7 +10,12 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
+import logging
 from pathlib import Path
+
+# Import configuration parser
+from config import config_instance as config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,13 +24,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
+# Get environment configuration from .conf file
+ENV_CONFIG = config.get_environment_config()
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = "django-insecure-e0k+8a#*q$%qfhc^gkicygj&!j7rl*i-o(avi(q@oz9xe=f5j+"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = ENV_CONFIG['DEBUG']
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ENV_CONFIG['ALLOWED_HOSTS']
 
 
 # Application definition
@@ -37,11 +45,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "bootstrap5",
+    "authentication",
+    "django_bootstrap5",
     "dashboard",
     "menu",
     "orders",
     "payments",
+    "reports",
 ]
 
 MIDDLEWARE = [
@@ -73,15 +83,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "restaurant_sys.wsgi.application"
 
-
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# Get database configuration from .conf file
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": config.get_database_config()
 }
 
 
@@ -129,3 +136,69 @@ STATICFILES_DIRS = [
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Custom user model
+AUTH_USER_MODEL = 'authentication.Employee'
+
+# =============================================================================
+# CONFIGURATION FROM .conf FILE
+# =============================================================================
+
+# Logging configuration
+LOGGING = config.get_logging_config()
+
+# Security configuration
+SECURITY_CONFIG = config.get_security_config()
+SESSION_COOKIE_AGE = SECURITY_CONFIG['SESSION_COOKIE_AGE']
+CSRF_COOKIE_AGE = SECURITY_CONFIG['CSRF_COOKIE_AGE']
+PASSWORD_RESET_TIMEOUT = SECURITY_CONFIG['PASSWORD_RESET_TIMEOUT']
+
+# Development configuration
+DEV_CONFIG = config.get_development_config()
+
+# Add Django Debug Toolbar if enabled in development
+if DEV_CONFIG['DEBUG_TOOLBAR'] and DEBUG:
+    INSTALLED_APPS.append('debug_toolbar')
+    MIDDLEWARE.insert(0, 'debug_toolbar.middleware.DebugToolbarMiddleware')
+    
+    # Debug toolbar configuration
+    INTERNAL_IPS = [
+        "127.0.0.1",
+        "localhost",
+    ]
+
+# SQL logging for development
+if DEV_CONFIG['SQL_LOGGING'] and DEBUG:
+    LOGGING['loggers']['django.db.backends'] = {
+        'handlers': ['console'],
+        'level': 'DEBUG',
+        'propagate': False,
+    }
+
+# Performance monitoring
+if DEV_CONFIG['PERFORMANCE_MONITORING'] and DEBUG:
+    # Add performance monitoring middleware
+    MIDDLEWARE.append('django.middleware.common.CommonMiddleware')
+
+# Email configuration (for future use)
+EMAIL_CONFIG = {
+    'BACKEND': f"django.core.mail.backends.{config.get('EMAIL', 'BACKEND', 'console')}",
+}
+
+if config.get('EMAIL', 'BACKEND', 'console') == 'smtp':
+    EMAIL_CONFIG.update({
+        'HOST': config.get('EMAIL', 'SMTP_HOST', 'localhost'),
+        'PORT': config.get_int('EMAIL', 'SMTP_PORT', 587),
+        'USER': config.get('EMAIL', 'SMTP_USER', ''),
+        'PASSWORD': config.get('EMAIL', 'SMTP_PASSWORD', ''),
+        'USE_TLS': config.get_boolean('EMAIL', 'SMTP_USE_TLS', True),
+    })
+
+EMAIL_BACKEND = EMAIL_CONFIG['BACKEND']
+if 'HOST' in EMAIL_CONFIG:
+    EMAIL_HOST = EMAIL_CONFIG['HOST']
+    EMAIL_PORT = EMAIL_CONFIG['PORT']
+    EMAIL_HOST_USER = EMAIL_CONFIG['USER']
+    EMAIL_HOST_PASSWORD = EMAIL_CONFIG['PASSWORD']
+    EMAIL_USE_TLS = EMAIL_CONFIG['USE_TLS']
+

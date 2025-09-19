@@ -1,0 +1,109 @@
+# Restaurant Management System Configuration File
+# Copy this file to .conf and customize the values for your development environment
+
+# =============================================================================
+# ENVIRONMENT SETTINGS
+# =============================================================================
+[ENVIRONMENT]
+# Environment type: development, staging/qa, production
+ENVIRONMENT = development
+
+# Debug mode (True/False)
+DEBUG = True
+
+# Secret key for Django (generate a new one for production)
+SECRET_KEY = your-secret-key-here
+
+# Allowed hosts (comma-separated)
+ALLOWED_HOSTS = localhost,127.0.0.1,0.0.0.0
+
+# =============================================================================
+# DATABASE SETTINGS
+# =============================================================================
+[DATABASE]
+# Database engine: postgresql, sqlite3, mysql
+ENGINE = postgresql
+
+# Database name
+NAME = restaurant_db
+
+# Database user
+USER = postgres
+
+# Database password
+PASSWORD = your_password_here
+
+# Database host (for local database - localhost/127.0.0.1)
+HOST = localhost
+
+# Database port (No need to change the port of postgresql database)
+PORT = 5432
+
+# =============================================================================
+# LOGGING SETTINGS
+# =============================================================================
+[LOGGING]
+# Log level: DEBUG, INFO, WARNING, ERROR
+LEVEL = DEBUG
+
+# Log file path (relative to project root)
+# do not change unless you want your log file in a different directory
+FILE_PATH = logs/restaurant_system.log
+
+# Maximum log file size in MB
+MAX_FILE_SIZE = 10
+
+# Number of backup log files to keep
+BACKUP_COUNT = 5
+
+# Log format
+FORMAT = %(asctime)s - %(name)s - %(levelname)s - %(message)s
+
+# Date format for logs
+DATE_FORMAT = %Y-%m-%d %H:%M:%S
+
+# =============================================================================
+# EMAIL SETTINGS (for future use)
+# =============================================================================
+[EMAIL]
+# Email backend: console, smtp, file
+BACKEND = console
+
+# SMTP settings (if using smtp backend)
+SMTP_HOST = smtp.gmail.com
+SMTP_PORT = 587
+SMTP_USER = your_email@gmail.com
+SMTP_PASSWORD = your_app_password
+SMTP_USE_TLS = True
+
+# =============================================================================
+# SECURITY SETTINGS
+# =============================================================================
+[SECURITY]
+# Session cookie age in seconds (default: 2 weeks)
+SESSION_COOKIE_AGE = 1209600
+
+# CSRF cookie age in seconds (default: 1 year)
+CSRF_COOKIE_AGE = 31449600
+
+# Password reset timeout in seconds (default: 3 days) (future use if needed)
+PASSWORD_RESET_TIMEOUT = 259200
+
+# =============================================================================
+# DEVELOPMENT SETTINGS
+# =============================================================================
+[DEVELOPMENT]
+# Enable Django Debug Toolbar
+DEBUG_TOOLBAR = True
+
+# Enable SQL query logging
+SQL_LOGGING = True
+
+# Enable performance monitoring
+PERFORMANCE_MONITORING = True
+
+# Development server host
+DEV_HOST = 127.0.0.1
+
+# Development server port
+DEV_PORT = 8000
