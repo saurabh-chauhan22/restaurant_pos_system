@@ -3,7 +3,9 @@ from .employee import Employee
 
 
 class EmployeeProfile(models.Model):
-    """Employee profile model linked to User"""
+    """
+    Employee profile model linked to User
+    """
     user = models.OneToOneField(Employee, on_delete=models.CASCADE, related_name='employee_profile')
     position = models.CharField(max_length=100)
     position2 = models.CharField(max_length=100, blank=True, null=True)  # Secondary position
