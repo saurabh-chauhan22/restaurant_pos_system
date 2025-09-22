@@ -46,12 +46,13 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "authentication",
-    "django_bootstrap5",
+    "bootstrap5",
     "dashboard",
     "menu",
     "orders",
     "payments",
     "reports",
+    "rolepermissions",
 ]
 
 MIDDLEWARE = [
@@ -62,7 +63,10 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "rolepermissions.middleware.RolePermissionsMiddleware",
 ]
+
+ROLEPERMISSIONS_MODULE = "authentication.roles"
 
 ROOT_URLCONF = "restaurant_sys.urls"
 
