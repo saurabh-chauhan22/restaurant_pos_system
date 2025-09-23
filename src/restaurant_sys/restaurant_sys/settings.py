@@ -46,7 +46,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "authentication",
-    "bootstrap5",
+    "django_bootstrap5",
     "dashboard",
     "menu",
     "orders",
