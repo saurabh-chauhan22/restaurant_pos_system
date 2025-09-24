@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "orders",
     "payments",
     "reports",
+    "tables",
     "rolepermissions",
 ]
 

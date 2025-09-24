@@ -8,7 +8,7 @@ class EmployeeProfile(models.Model):
     """
     user = models.OneToOneField(Employee, on_delete=models.CASCADE, related_name='employee_profile')
     position = models.CharField(max_length=100)
-    position2 = models.CharField(max_length=100, blank=True, null=True)  # Secondary position
+    position2 = models.CharField(max_length=100, blank=True, null=True)
     bank_routing_number = models.CharField(max_length=9)
     bank_allowances = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     is_active_employee = models.BooleanField(default=True)

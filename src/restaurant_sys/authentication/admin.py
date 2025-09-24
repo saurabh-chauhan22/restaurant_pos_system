@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Employee, EmployeeProfile
+from .models import Employee, EmployeeProfile,Shift
 
 
 @admin.register(Employee)
@@ -44,3 +44,6 @@ class EmployeeProfileAdmin(admin.ModelAdmin):
             'fields': ('bank_routing_number', 'bank_allowances')
         }),
     )
+
+
+admin.site.register(Shift)

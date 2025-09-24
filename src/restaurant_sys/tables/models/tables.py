@@ -4,12 +4,13 @@ from django.db import models
 class TableStatusEnum(models.TextChoices):
     READY = "Ready", "Ready"
     SEATED = "Seated", "Seated"
+    CLEANED = "Cleaned", "Cleaned"
     CLOSED = "Closed", "Closed"
 
 class Tables(models.Model):
-    Table_id=models.AutoField(primary_key=True)
-    Table_NumOfSeats=models.IntegerField()
-    Table_status=models.CharField(max_length=10, choices=TableStatusEnum.choices, default=TableStatusEnum.READY)
+    table_id=models.AutoField(primary_key=True)
+    table_numofseats=models.IntegerField()
+    table_status=models.CharField(max_length=10, choices=TableStatusEnum.choices, default=TableStatusEnum.READY)
 
     class Meta:
         db_table = "Tables"

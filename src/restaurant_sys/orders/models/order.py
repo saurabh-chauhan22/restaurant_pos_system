@@ -11,20 +11,20 @@ class OrderStatusEnum(models.TextChoices):
     SERVED = 'Served', 'Served'
 
 class Order(models.Model):
-    Order_id = models.AutoField(primary_key=True)
-    Order_number = models.CharField(max_length=4)
-    Order_Customer_Num= models.ForeignKey(Customer, on_delete=models.CASCADE)
-    Order_table_id = models.ForeignKey('tables.Tables', on_delete=models.SET_NULL, null=True)
-    Order_employee = models.ForeignKey(EmployeeProfile, on_delete=models.SET_NULL, null=True)
-    Order_status = models.CharField(max_length=20, choices=OrderStatusEnum.choices, default=OrderStatusEnum.ORDER_RECEIVED)
-    Order_timeOfOrder = models.DateTimeField()
-    Order_timeSinceOrder = models.DurationField(null=True, blank=True)
-    Order_totalCost = models.DecimalField(max_digits=10, decimal_places=2)
-    Item_id = models.ManyToManyField(MenuItems, through="OrderItem")
+    order_id = models.AutoField(primary_key=True)
+    order_number = models.CharField(max_length=4)
+    order_customer_num= models.ForeignKey(Customer, on_delete=models.CASCADE)
+    order_table_id = models.ForeignKey('tables.Tables', on_delete=models.SET_NULL, null=True)
+    order_employee = models.ForeignKey(EmployeeProfile, on_delete=models.SET_NULL, null=True)
+    order_status = models.CharField(max_length=20, choices=OrderStatusEnum.choices, default=OrderStatusEnum.ORDER_RECEIVED)
+    order_timeoforder = models.DateTimeField()
+    order_timeSinceOrder = models.DurationField(null=True, blank=True)
+    order_totalCost = models.DecimalField(max_digits=10, decimal_places=2)
+    item_id = models.ForeignKey(MenuItems, on_delete=models.CASCADE)
 
     class Meta:
         db_table = 'orders'
 
     def __str__(self):
-        return f"Order #{self.Order_number}"
+        return f"Order #{self.order_number}"
 
