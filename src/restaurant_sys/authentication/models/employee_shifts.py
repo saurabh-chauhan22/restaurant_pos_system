@@ -3,10 +3,10 @@ from django.db import models
 from .employee import Employee
 
 class Shift(models.Model):
-    position_id = models.AutoField(primary_key=True)
+    id = models.AutoField(primary_key=True)
     job = models.CharField(max_length=100)
-    time_start = models.TimeField()
-    time_end = models.TimeField()
+    start_time = models.TimeField()
+    end_time = models.TimeField()
     date = models.DateField()
     employee = models.ForeignKey(
         Employee,
