@@ -2,9 +2,10 @@ from django.shortcuts import render
 from django.contrib.auth import authenticate, login
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from .models import Employee, EmployeeProfile
 
 def employee_login(request):
-    if request.method== 'POS':
+    if request.method== 'POST':
         username=request.POST.get('username')
         password=request.POST.get('password')
 
@@ -12,8 +13,36 @@ def employee_login(request):
 
         if user is not None:
             login(request,user)
-            return redirect('base')
+            return redirect('login')
         else:
             messages.error(request, 'Invalid Username or password')
     return render(request, 'login.html')
 
+def employee_signup(request):
+    if request.method == 'POST':
+        try:
+            employee=Employee.objects.create_user(
+            username=request.POST.get('username'),
+            password=request.POST.get('password'),
+            email=request.POST.get('email'),
+            first_name=request.POST.get('first_name'),
+            last_name=request.POST.get('last_name'),
+            phone_number=request.POST.get('phone_number'),
+            )
+
+            EmployeeProfile.objects.create(
+                user=employee,
+                position=request.POST.get('position'),
+                bank_routing_number=request.POST.get('bank_routing_number'),
+                bank_allowances=request.POST.get('bank_allowances'),
+                is_active=request.POST.get('is_active'),
+            )
+
+            login(request,employee)
+            messages.success(request,'Employee Account Created')
+            return redirect('login.html')
+
+
+        except Exception as e:
+            messages.error(request, f'Error creating account: {str(e)}')
+    return render(request, 'signup.html')
