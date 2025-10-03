@@ -13,7 +13,7 @@ def employee_login(request):
 
         if user is not None:
             login(request,user)
-            return redirect('login')
+            return redirect('home')
         else:
             messages.error(request, 'Invalid Username or password')
     return render(request, 'login.html')
