@@ -8,7 +8,7 @@ class TableStatusEnum(models.TextChoices):
     CLOSED = "Closed", "Closed"
 
 class Tables(models.Model):
-    id = models.AutoField(primary_key=True)
+    table_id = models.AutoField(primary_key=True)
     seat_count = models.IntegerField()
     status = models.CharField(max_length=10, choices=TableStatusEnum.choices, default=TableStatusEnum.READY)
 
@@ -16,5 +16,5 @@ class Tables(models.Model):
         db_table = "Tables"
 
     def __str__(self):
-        return f"Table {self.id} ({self.status})"
+        return f"Table {self.table_id} ({self.status})"
 
