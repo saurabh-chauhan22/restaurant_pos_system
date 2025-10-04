@@ -1,76 +1,133 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Host Menu</title>
-    <style>
-        body {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 20px;
-            padding: 20px;
-            font-family: Arial, Helvetica, sans-serif;
-        }
+{% extends 'base.html' %}
+{% load static %}
 
-        .tables {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-        }
+{% block title %}Host Page - Restaurant Management System{% endblock %}
 
-        .table {
-            border: 2px solid #ccc;
-            border-radius: 10px;
-            height: 100px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-        }
-
-        .waitlist, .servers {
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            padding: 10px;
-        }
-
-        .waitlist h2, .servers h2 {
-            margin-top: 0;
-        }
-
-        .waitlist-item, .server-item {
-            padding: 5px;
-            border-bottom: 1px solid #eee;
-        }
-    </style>
-</head>
-<body>
-    <h1>Host Page</h1>
-    <div>
-        <h1>Tables:</h1>
-        <div class="tables">
-            <div class="table">Table 1</div>
-            <div class="table">Table 2</div>
-            <div class="table">Table 3</div>
-            <div class="table">Table 4</div>
-            <div class="table">Table 5</div>
-            <div class="table">Table 6</div>
-            <div class="table">Table 7</div>
-            <div class="table">Table 8</div>
+{% block content %}
+<div class="container-fluid">
+    <h1 class="host-page-title">Host Page</h1>
+    
+    <!-- Row 1: Add Customer Form and Tables -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="customer-form">
+                <h2>Add Customer to Table</h2>
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="post" action="{% url 'host_view' %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        {{ form.customer_name.label_tag }}
+                        {{ form.customer_name }}
+                        {% if form.customer_name.errors %}
+                            <div class="text-danger">{{ form.customer_name.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.number_of_people.label_tag }}
+                        {{ form.number_of_people }}
+                        {% if form.number_of_people.errors %}
+                            <div class="text-danger">{{ form.number_of_people.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.customer_table_no.label_tag }}
+                        {{ form.customer_table_no }}
+                        <small class="form-text text-muted" id="table-capacity-info">Select a table to see capacity</small>
+                        {% if form.customer_table_no.errors %}
+                            <div class="text-danger">{{ form.customer_table_no.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.customer_phone_no.label_tag }}
+                        {{ form.customer_phone_no }}
+                        {% if form.customer_phone_no.errors %}
+                            <div class="text-danger">{{ form.customer_phone_no.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        {{ form.customer_email.label_tag }}
+                        {{ form.customer_email }}
+                        {% if form.customer_email.errors %}
+                            <div class="text-danger">{{ form.customer_email.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <br><button type="submit" class="add-customer-btn">Seat Customer</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <h2>Tables</h2>
+            <div class="tables">
+                {% for table in tables %}
+                    <div class="table {% if table.table_status == 'Seated' %}table-seated{% elif table.table_status == 'Ready' %}table-ready{% else %}table-closed{% endif %}">
+                        <div class="table-number">Table {{ table.table_id }}</div>
+                        <div class="table-status">{{ table.table_status }}</div>
+                        <div class="table-seats">Seats: {{ table.table_numofseats }}</div>
+                    </div>
+                {% endfor %}
+            </div>
         </div>
     </div>
-    <div>
-        <div class="waitlist">
-            <h2>Waitlist:</h2>
-            <div class="waitlist-item">Smith - 4 people</div>
-            <div class="waitlist-item">Johnson - 2 people</div>
+    
+    <!-- Row 2: Waitlist and Servers -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="waitlist">
+                <h2>Current Customers</h2>
+                {% for customer in customers %}
+                    <div class="waitlist-item">
+                        {{ customer.customer_name }} - Table {{ customer.customer_table_no }}
+                        {% if customer.customer_phone_no %}
+                            <br><small>Phone: {{ customer.customer_phone_no }}</small>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="waitlist-item">No customers currently seated</div>
+                {% endfor %}
+            </div>
         </div>
-        <div class="servers" sytle="margin-top: 20px;">
-            <h2>Servers:</h2>
-            <div class="server-item">Alice: Tables 1, 3, 5</div>
-            <div class="server-item">Bob: Tables 2, 4</div>
+        
+        <div class="col-md-6">
+            <div class="servers">
+                <h2>Servers</h2>
+                <div class="server-item">Alice: Tables 1, 3, 5</div>
+                <div class="server-item">Bob: Tables 2, 4</div>
+            </div>
         </div>
     </div>
-</body>
-</html>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Host Page JavaScript -->
+<script src="{% static 'js/host.js' %}"></script>
+<script>
+    // Pass table capacities to JavaScript
+    const tableCapacities = {
+        {% for table in tables %}
+            {{ table.table_id }}: {{ table.table_numofseats }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    };
+    
+    // Initialize table capacities when page loads
+    $(document).ready(function() {
+        if (typeof setTableCapacities === 'function') {
+            setTableCapacities(tableCapacities);
+        }
+    });
+</script>
+{% endblock %}

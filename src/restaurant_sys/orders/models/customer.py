@@ -13,4 +13,4 @@ class Customer(models.Model):
         db_table = 'customers'
 
     def __str__(self):
-        return f"{self.name} ({self.id})"
+        return f"{self.name} ({self.customer_id})"

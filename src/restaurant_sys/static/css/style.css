@@ -1,0 +1,316 @@
+/* Restaurant Management System - Main Styles */
+
+/* ===== BASE LAYOUT STYLES ===== */
+
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Flex wrapper for sticky footer */
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Navbar styles - Bootstrap compatible */
+header {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    padding: 15px 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+header nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+header nav ul li {
+    margin: 0 15px;
+}
+
+header nav ul li a {
+    color: white;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+header nav ul li a:hover {
+    background-color: rgba(255,255,255,0.1);
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+/* Content grows to push footer down */
+.content {
+    flex: 1;
+    padding: 30px 20px;
+    background-color: #f8f9fa;
+}
+
+/* Footer styles */
+.footer {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: auto;
+}
+
+/* Home page specific styles */
+.home-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 60px 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.home-hero h1 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.home-hero p {
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+    opacity: 0.9;
+}
+
+/* Bootstrap compatibility fixes */
+.container-fluid {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* ===== HOST PAGE SPECIFIC STYLES ===== */
+
+/* Tables Grid */
+.tables {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    padding: 10px;
+}
+
+.table {
+    /* Basic styling - will be enhanced by JavaScript */
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    position: relative;
+    cursor: pointer;
+}
+
+.table-number {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 3px;
+}
+
+.table-status {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    margin-bottom: 3px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.table-seats {
+    font-size: 10px;
+    color: #666;
+    padding: 1px 4px;
+    border-radius: 4px;
+}
+
+/* Waitlist and Servers */
+.waitlist, .servers {
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    padding: 15px;
+    background-color: #fafafa;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.waitlist h2, .servers h2 {
+    margin-top: 0;
+    color: #2c3e50;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 8px;
+}
+
+.waitlist-item, .server-item {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    background-color: white;
+    transition: background-color 0.2s ease;
+}
+
+.waitlist-item:hover, .server-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* Customer Form */
+.customer-form {
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    padding: 25px;
+    margin-top: 20px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.customer-form h2 {
+    margin-top: 0;
+    color: #2c3e50;
+    border-bottom: 2px solid #28a745;
+    padding-bottom: 10px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #495057;
+    font-size: 14px;
+}
+
+.form-group input, .form-group select {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: #28a745;
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+}
+
+.add-customer-btn {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+}
+
+.add-customer-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(40, 167, 69, 0.4);
+}
+
+.add-customer-btn:disabled {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Table status styling will be handled by JavaScript */
+
+/* Pulse Animation */
+@keyframes pulse {
+    0% { box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    50% { box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3); }
+    100% { box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+}
+
+/* Host Page Specific Styles */
+.host-page-title {
+    color: #2c3e50;
+    margin-bottom: 30px;
+    text-align: center;
+    font-weight: 700;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 768px) {
+    /* Navigation responsive */
+    header nav ul {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    header nav ul li {
+        margin: 5px 0;
+    }
+    
+    /* Home page responsive */
+    .home-hero h1 {
+        font-size: 2.5rem;
+    }
+    
+    .content {
+        padding: 20px 10px;
+    }
+    
+    /* Tables responsive */
+    .tables {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+    
+    .table {
+        height: 90px;
+    }
+    
+    .table-number {
+        font-size: 14px;
+    }
+    
+    .table-status {
+        font-size: 10px;
+    }
+    
+    .table-seats {
+        font-size: 9px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tables {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .customer-form {
+        padding: 15px;
+    }
+    
+    .waitlist, .servers {
+        padding: 10px;
+    }
+}
