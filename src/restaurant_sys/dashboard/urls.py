@@ -1,6 +1,8 @@
 from django.urls import path
-from . import views
+from .views import HomeView, HostView
 
 urlpatterns = [
-    path("", views.home, name="home"),   # "/" will show dashboard/home.html
+    path("", HomeView.as_view(), name="home"),
+    path("host/", HostView.as_view(), name="host_view"),
+
 ]
