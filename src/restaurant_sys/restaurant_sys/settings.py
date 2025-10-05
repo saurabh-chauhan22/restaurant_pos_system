@@ -66,9 +66,15 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+AUTH_USER_MODEL = "authentication.EmployeeUser"
+
 ROLEPERMISSIONS_MODULE = "authentication.roles"
 
 ROOT_URLCONF = "restaurant_sys.urls"
+
+LOGIN_URL = "auth:login"
+LOGIN_REDIRECT_URL = "auth:login"  # or your dashboard's home name
+LOGOUT_REDIRECT_URL = "auth:login"
 
 TEMPLATES = [
     {

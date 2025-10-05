@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,6 +12,32 @@
             gap: 20px;
             padding: 20px;
             font-family: Arial, Helvetica, sans-serif;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .welcome-text {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background-color: #c0392b;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .logout-btn:hover {
+            background-color: #e74c3c;
         }
 
         .tables {
@@ -46,9 +73,17 @@
     </style>
 </head>
 <body>
-    <h1>Host Page</h1>
+    <!-- Top bar -->
+    <header>
+        <div class="welcome-text">Welcome, {{ request.user.username }}</div>
+        <form method="post" action="{% url 'auth:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+    </header>
+
     <div>
-        <h1>Tables:</h1>
+        <h2>Tables:</h2>
         <div class="tables">
             <div class="table">Table 1</div>
             <div class="table">Table 2</div>
@@ -60,13 +95,14 @@
             <div class="table">Table 8</div>
         </div>
     </div>
+
     <div>
         <div class="waitlist">
             <h2>Waitlist:</h2>
             <div class="waitlist-item">Smith - 4 people</div>
             <div class="waitlist-item">Johnson - 2 people</div>
         </div>
-        <div class="servers" sytle="margin-top: 20px;">
+        <div class="servers" style="margin-top: 20px;">
             <h2>Servers:</h2>
             <div class="server-item">Alice: Tables 1, 3, 5</div>
             <div class="server-item">Bob: Tables 2, 4</div>
