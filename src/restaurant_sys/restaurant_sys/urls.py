@@ -25,7 +25,7 @@ urlpatterns = [
      path('menu/', include('menu.urls')),   # menu app
     path('orders/', include('orders.urls')),   # orders app
     path('payments/', include('payments.urls')),   # payments app
-    path("auth/",include('authentication.urls')), #authentication app
+    path("",include('authentication.urls')), #authentication app
 ]
 
 # Include Django Debug Toolbar URLs in development

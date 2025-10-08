@@ -3,6 +3,7 @@ from django.contrib.auth import authenticate, login
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from .models import Employee, EmployeeProfile
+from django.contrib.auth.decorators import login_required
 
 def employee_login(request):
     if request.method== 'POST':
@@ -18,6 +19,7 @@ def employee_login(request):
             messages.error(request, 'Invalid Username or password')
     return render(request, 'login.html')
 
+@login_required(login_url='login')
 def employee_signup(request):
     if request.method == 'POST':
         try:
