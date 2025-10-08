@@ -1,3 +1,3 @@
-from .tables import Tables
+from .tables import Tables,TableStatusEnum
 
-__all__ = ['Tables']
+__all__ = ['Tables', 'TableStatusEnum']
