@@ -13,7 +13,7 @@ def employee_login(request):
 
         if user is not None:
             login(request,user)
-            return redirect('login')
+            return redirect('home')
         else:
             messages.error(request, 'Invalid Username or password')
     return render(request, 'login.html')
@@ -31,16 +31,17 @@ def employee_signup(request):
             )
 
             EmployeeProfile.objects.create(
-                user=employee,
-                position=request.POST.get('position'),
-                bank_routing_number=request.POST.get('bank_routing_number'),
-                bank_allowances=request.POST.get('bank_allowances'),
-                is_active=request.POST.get('is_active'),
+            user=employee,
+            position=request.POST.get('position'),
+            bank_routing_number=request.POST.get('bank_routing_number'),
+            bank_allowances=request.POST.get('bank_allowances'),
+            is_active_employee=request.POST.get('is_active_employee') in ['on','True','true','1'],
+            hire_date=request.POST.get('hire_date'),
             )
 
             login(request,employee)
             messages.success(request,'Employee Account Created')
-            return redirect('login.html')
+            return redirect('login')
 
 
         except Exception as e:
