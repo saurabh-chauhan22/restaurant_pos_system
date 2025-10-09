@@ -1,17 +1,28 @@
 # restaurant_sys/authentication/views.py
+from decimal import Decimal, InvalidOperation
+from datetime import date
+
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import transaction, IntegrityError
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from rolepermissions.decorators import has_permission_decorator
 from rolepermissions.roles import assign_role
 from rolepermissions.checkers import has_permission
 
-# Import your custom user model (Option A: keep your structure)
+# Import your custom user model
 from .models.employee import Employee
+# Optional: if your models package exposes EmployeeProfile via __init__.py use this:
+try:
+    from .models.employee_profile import EmployeeProfile
+except Exception:
+    # Fallback if your project exposes it differently
+    from .employee_profile import EmployeeProfile  # adjust if needed
+
 # Ensure roles module loads (so rolepermissions knows your roles)
 from . import roles as app_roles  # noqa: F401
 
@@ -37,24 +48,39 @@ ROLE_MAP = {
     "admin": "admin",
 }
 
+def _parse_bool(val):
+    return str(val).lower() in {"1", "true", "on", "yes"}
+
 def signup(request):
     """
-    Create Employee in Postgres, assign role, log in, redirect.
-    Expects POST: username, email, phone, password, role (one of ROLE_MAP keys)
+    Create Employee in Postgres, assign role, create EmployeeProfile, log in, redirect.
+    Expects POST fields:
+      - username, password, email, phone (or phone_number), first_name, last_name
+      - role (one of host/waiter/chef/manager/owner/admin)
+      - position, bank_routing_number, bank_allowances, is_active_employee, hire_date (optional)
     """
     if request.method == "POST":
-        username = (request.POST.get("username") or "").strip()
-        email    = (request.POST.get("email") or "").strip()
-        phone    = (request.POST.get("phone") or "").strip()
-        password = request.POST.get("password") or ""
-        role_key = (request.POST.get("role") or "").strip().lower()
+        # --- core account fields ---
+        username    = (request.POST.get("username") or "").strip()
+        email       = (request.POST.get("email") or "").strip()
+        phone       = (request.POST.get("phone") or request.POST.get("phone_number") or "").strip()
+        password    = request.POST.get("password") or ""
+        first_name  = (request.POST.get("first_name") or "").strip()
+        last_name   = (request.POST.get("last_name") or "").strip()
+        role_key    = (request.POST.get("role") or "").strip().lower()
+
+        # --- profile fields (optional) ---
+        position               = (request.POST.get("position") or role_key or "host").strip()
+        bank_routing_number    = (request.POST.get("bank_routing_number") or "").strip()
+        bank_allowances_raw    = (request.POST.get("bank_allowances") or "").strip()
+        is_active_employee_raw = request.POST.get("is_active_employee", "")
+        hire_date_raw          = (request.POST.get("hire_date") or "").strip()
 
         # Basic validation
         if not username or not email or not phone or not password or role_key not in ROLE_MAP:
-            messages.error(request, "Please fill all fields and select a valid role.")
+            messages.error(request, "Please fill all required fields and select a valid role.")
             return render(request, "signup.html")
 
-        # Optional: clearer duplicate checks
         if Employee.objects.filter(username__iexact=username).exists():
             messages.error(request, f'Username "{username}" is already taken.')
             return render(request, "signup.html")
@@ -62,25 +88,63 @@ def signup(request):
             messages.error(request, f'Email "{email}" is already registered.')
             return render(request, "signup.html")
 
+        # Parse allowances (Decimal) & hire_date safely
+        try:
+            bank_allowances = Decimal(bank_allowances_raw) if bank_allowances_raw else Decimal("0.00")
+        except (InvalidOperation, TypeError):
+            messages.error(request, "Bank allowances must be a valid number.")
+            return render(request, "signup.html")
+
+        is_active_employee = _parse_bool(is_active_employee_raw)
+
+        # hire_date can be blank; if blank, default to today
+        try:
+            if hire_date_raw:
+                # Accept ISO (YYYY-MM-DD) coming from <input type="date">
+                year, month, day = [int(x) for x in hire_date_raw.split("-")]
+                hire_date_val = date(year, month, day)
+            else:
+                hire_date_val = timezone.localdate()
+        except Exception:
+            messages.error(request, "Hire date must be in YYYY-MM-DD format.")
+            return render(request, "signup.html")
+
         try:
             with transaction.atomic():
-                # Properly hashes password
+                # Create the user (password hashed)
                 user = Employee.objects.create_user(
                     username=username,
                     email=email,
                     password=password,
                     phone_number=phone,
+                    first_name=first_name,
+                    last_name=last_name,
                 )
-                # Assign lowercased role name or role class
-                user.role = role_key          # store role in model of user
+                # Persist chosen role on model
+                user.role = role_key
                 user.save(update_fields=["role"])
+
+                # Assign role-permissions role
                 assign_role(user, ROLE_MAP[role_key])
+
+                # Create profile (optional, based on your schema)
+                EmployeeProfile.objects.create(
+                    user=user,
+                    position=position or role_key,
+                    bank_routing_number=bank_routing_number or "000000000",
+                    bank_allowances=bank_allowances,
+                    is_active_employee=is_active_employee,
+                    hire_date=hire_date_val,
+                )
 
         except ValidationError as ve:
             messages.error(request, f"Validation error: {ve}")
             return render(request, "signup.html")
         except IntegrityError:
             messages.error(request, "An account with this username or email already exists.")
+            return render(request, "signup.html")
+        except Exception as e:
+            messages.error(request, f"Error creating account: {e}")
             return render(request, "signup.html")
 
         # Log in and redirect by role
@@ -104,20 +168,21 @@ def login_view(request):
     On success: waiter -> waiter page; host -> host page; else -> home.
     """
     if request.method == "POST":
-        username = request.POST.get("username", "")
+        username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
         user = authenticate(request, username=username, password=password)
+
         if user is not None:
             login(request, user)
 
-            # IMPORTANT: use rolepermissions.checkers.has_permission
+            # Redirect by permission (role-permissions)
             if has_permission(user, "take_order"):
                 return redirect("auth:waiter_menu")
             if has_permission(user, "view_open_tables"):
                 return redirect("auth:host_menu")
             return redirect("home")
 
-        messages.error(request, "Invalid username or password.")
+        messages.error(request, "Invalid Username or password")
 
     return render(request, "login.html")
 
@@ -142,7 +207,6 @@ def host_menu(request):
 def mark_table_status(request):
     """Host: Mark table open/occupied/cleaning"""
     return render(request, "host_gui.html")
-
 
 
 # -------------------------------

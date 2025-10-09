@@ -4,6 +4,17 @@
 {% block title %}Host Page - Restaurant Management System{% endblock %}
 
 {% block content %}
+<!-- ✅ Added Top Bar -->
+<header class="d-flex justify-content-between align-items-center p-3 mb-3 border-bottom">
+    <div class="welcome-text">
+        <strong>Welcome, {{ request.user.username }}</strong>
+    </div>
+    <form method="post" action="{% url 'auth:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-danger">Logout</button>
+    </form>
+</header>
+
 <div class="container-fluid">
     <h1 class="host-page-title">Host Page</h1>
     
@@ -64,7 +75,7 @@
                         {% endif %}
                     </div>
                     
-                    <br><button type="submit" class="add-customer-btn">Seat Customer</button>
+                    <br><button type="submit" class="add-customer-btn btn btn-primary">Seat Customer</button>
                 </form>
             </div>
         </div>

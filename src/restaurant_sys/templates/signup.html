@@ -1,52 +1,111 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Signup — Restaurant Management System{% endblock %}
+{% block title %}Employee Signup — Restaurant Management System{% endblock %}
 
 {% block content %}
-  <section class="auth-card">
-    <h1>Create an Account</h1>
+<body class="signup-page">
+  <div class="signup-container">
+    <h2>Create Employee Profile</h2>
 
     {% if messages %}
-      <ul class="messages">
-        {% for m in messages %}
-          <li class="{{ m.tags }}">{{ m }}</li>
-        {% endfor %}
-      </ul>
+      {% for message in messages %}
+        <p class="error-msg">{{ message }}</p>
+      {% endfor %}
     {% endif %}
 
-    <form method="post" action="{% url 'signup' %}">
+    <form method="POST" action="{% url 'auth:signup' %}">
       {% csrf_token %}
 
-      <label for="id_username">Username</label>
-      <input type="text" id="id_username" name="username" required>
+      <div class="form-group">
+        <label for="position" class="required">Position</label>
+        <select name="position" id="position" required>
+          <option value="">Select a position</option>
+          <option value="host">Host</option>
+          <option value="waiter">Waiter</option>
+          <option value="chef">Chef</option>
+          <option value="manager">Manager</option>
+          <option value="owner">Owner</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
 
-      <label for="id_email">Email</label>
-      <input type="email" id="id_email" name="email" required>
+      <div class="form-group">
+        <label for="first_name" class="required">First Name</label>
+        <input type="text" placeholder="Enter first name" name="first_name" id="first_name" required>
+      </div>
 
-      <label for="id_phone">Phone Number</label>
-      <input type="tel" id="id_phone" name="phone" placeholder="+1 555-123-4567" required>
+      <div class="form-group">
+        <label for="last_name" class="required">Last Name</label>
+        <input type="text" placeholder="Enter last name" name="last_name" id="last_name" required>
+      </div>
 
-      <label for="id_password">Password</label>
-      <input type="password" id="id_password" name="password" minlength="6" required>
+      <div class="form-group">
+        <label for="email" class="required">Email</label>
+        <input type="email" placeholder="Enter email address" name="email" id="email" required>
+      </div>
 
-      <label for="id_role">Role</label>
-      <select id="id_role" name="role" required>
-        <option value="" disabled selected>Select a role</option>
-        <option value="host">Host</option>
-        <option value="waiter">Waiter</option>
-        <option value="chef">Chef</option>
-        <option value="manager">Manager</option>
-        <option value="owner">Owner</option>
-        <option value="admin">Admin</option>
-      </select>
+      <div class="form-group">
+        <label for="username" class="required">Username</label>
+        <input type="text" placeholder="Choose a username" name="username" id="username" required>
+      </div>
 
-      <button type="submit">Create Account</button>
+      <div class="form-group">
+        <label for="password" class="required">Password</label>
+        <input type="password" placeholder="Create a password" name="password" id="password" required>
+      </div>
+
+      <div class="form-group">
+        <label for="phone_number" class="required">Phone Number</label>
+        <input type="tel" placeholder="(123) 456-7890" name="phone_number" id="phone_number" required>
+      </div>
+
+      <div class="form-group">
+        <label for="bank_routing_number" class="required">Bank Routing Number</label>
+        <input type="text" placeholder="Enter 9-digit routing number"
+               name="bank_routing_number" id="bank_routing_number"
+               pattern="[0-9]{9}" maxlength="9" required>
+        <div class="input-hint">Must be exactly 9 digits</div>
+      </div>
+
+      <div class="form-group">
+        <label for="bank_allowances" class="required">Bank Allowances ($)</label>
+        <input type="number" placeholder="0.00" name="bank_allowances"
+               id="bank_allowances" step="0.01" min="0" required>
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" name="is_active_employee" id="is_active_employee" value="true" checked>
+        <label for="is_active_employee">Employee begins work immediately</label>
+      </div>
+
+      <div class="form-group">
+        <label for="hire_date" class="required">Hire Date</label>
+        <input type="date" name="hire_date" id="hire_date" required>
+      </div>
+
+      <button class="submit_button" type="submit">Create Employee Account</button>
     </form>
+  </div>
 
-    <p style="margin-top:10px;">
-      Already have an account?
-      <a href="{% url 'login' %}">Log in</a>.
-    </p>
-  </section>
+  <script>
+    // Auto-fill hire date with today’s date
+    document.addEventListener("DOMContentLoaded", () => {
+      const dateInput = document.getElementById('hire_date');
+      if (dateInput) dateInput.valueAsDate = new Date();
+
+      const phoneInput = document.getElementById('phone_number');
+      const routingInput = document.getElementById('bank_routing_number');
+
+      phoneInput?.addEventListener('input', e => {
+        let x = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+        e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+      });
+
+      routingInput?.addEventListener('input', e => {
+        e.target.value = e.target.value.replace(/\D/g, '');
+      });
+    });
+  </script>
+</body>
 {% endblock %}

@@ -2,28 +2,30 @@
 {% block title %}Login{% endblock %}
 
 {% block content %}
-<h2>Login</h2>
+<body class="login-page">
+    <div class="login-wrapper">
+        <h2 class="login-title">Login</h2>
 
-<form method="post">
-    {% csrf_token %}
-    <div>
-        <label for="id_username">Username:</label>
-        <input type="text" id="id_username" name="username" required>
+        <form method="post" action="{% url 'auth:login' %}" class="login-form">
+            {% csrf_token %}
+            
+            <div>
+                <input type="text" name="username" id="id_username" placeholder="Enter Username" required>
+            </div>
+
+            <div>
+                <input type="password" name="password" id="id_password" placeholder="Enter Password" required>
+                <p id="incorrect_text" class="error-msg" style="display:none;">Incorrect username or password</p>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <p class="error-msg">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <button class="submit_button" type="submit">Login</button>
+        </form>
     </div>
-
-    <div>
-        <label for="id_password">Password:</label>
-        <input type="password" id="id_password" name="password" required>
-    </div>
-
-    <button type="submit">Login</button>
-</form>
-
-{% if messages %}
-    <ul>
-        {% for message in messages %}
-            <li>{{ message }}</li>
-        {% endfor %}
-    </ul>
-{% endif %}
+</body>
 {% endblock %}
