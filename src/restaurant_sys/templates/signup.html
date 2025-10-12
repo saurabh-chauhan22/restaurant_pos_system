@@ -96,9 +96,9 @@
         <input type="date" name="hire_date" id="hire_date" value="{{ form.hire_date|default:'' }}" required>
         {% if errors.hire_date %}<div class="error-msg">{{ errors.hire_date }}</div>{% endif %}
       </div>
-
-      <button class="submit_button" type="submit">Create Employee Account</button>
     </div>
+
+    <button class="submit_button signup-submit-btn" type="submit" hx-confirm="Are you sure you want to create this employee account? This action cannot be undone.">Create Employee Account</button>
   </form>
 </div>
 

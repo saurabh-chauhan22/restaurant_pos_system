@@ -6,10 +6,6 @@ from . import views
 app_name = "auth"
 
 urlpatterns = [
-    # host
-    path("host/menu/", views.host_menu, name="host_menu"),
-    path("host/mark-table/", views.mark_table_status, name="mark_table_status"),
-    
     # Waiter Views
     path('waiter/menu/', views.waiter_menu, name='waiter_menu'),
     path('waiter/modify-order/', views.modify_order, name='modify_order'),

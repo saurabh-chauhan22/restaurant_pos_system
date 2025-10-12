@@ -1,6 +1,9 @@
 from django.views.generic import TemplateView
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.utils.decorators import method_decorator
+from rolepermissions.decorators import has_permission_decorator
 from ..forms.host_form import HostForm
 from orders.models.customer import Customer
 from tables.models import Tables
@@ -9,6 +12,8 @@ __all__ = [
     "HostView",
 ]
 
+@method_decorator(login_required, name='dispatch')
+@method_decorator(has_permission_decorator("view_open_tables"), name='dispatch')
 class HostView(TemplateView):
     template_name = "host_gui.html"
     
@@ -33,7 +38,7 @@ class HostView(TemplateView):
             )
             
             # Update table status to 'Seated'
-            selected_table.table_status = 'Seated'
+            selected_table.status = 'Seated'
             selected_table.save()
             
             messages.success(request, f'Customer {customer.customer_name} has been seated at Table {selected_table.table_id}')

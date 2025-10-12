@@ -35,6 +35,7 @@ urlpatterns = [
     path("menu/", include("menu.urls")),          # menu app
     path("orders/", include("orders.urls")),      # orders app
     path("payments/", include("payments.urls")),  # payments app
+    path("tables/", include("tables.urls")),      # tables app
 
     # ---- Auth endpoints ----
     # Simple login/logout using Django’s built-ins.

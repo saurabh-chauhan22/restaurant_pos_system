@@ -17,4 +17,8 @@ class Tables(models.Model):
 
     def __str__(self):
         return f"Table {self.table_id} ({self.status})"
+    
+    def get_status_display(self):
+        """Get the display value for the status field"""
+        return dict(TableStatusEnum.choices)[self.status]
 

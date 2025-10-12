@@ -203,7 +203,7 @@ def login_view(request):
             if has_permission(user, "take_order"):
                 return redirect("auth:waiter_menu")
             if has_permission(user, "view_open_tables"):
-                return redirect("auth:host_menu")
+                return redirect("host_view")
             return redirect("home")
 
         messages.error(request, "Invalid Username or password")
@@ -218,19 +218,8 @@ def logout_view(request):
 
 
 # -------------------------------
-# HOST VIEWS
+# HOST VIEWS - Moved to dashboard app
 # -------------------------------
-@login_required
-@has_permission_decorator("view_open_tables")
-def host_menu(request):
-    """Host: Manage waitlist and tables"""
-    return render(request, "host_gui.html")
-
-@login_required
-@has_permission_decorator("mark_table_status")
-def mark_table_status(request):
-    """Host: Mark table open/occupied/cleaning"""
-    return render(request, "host_gui.html")
 
 
 # -------------------------------
