@@ -1,207 +1,121 @@
-<!DOCTYPE HTML>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Sign Up</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+{% extends "base.html" %}
+{% load static %}
 
-        .signup-container {
-            background: white;
-            padding: 40px;
-            border-radius: 15px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 400px;
-        }
+{% block title %}Signup — Restaurant Management System{% endblock %}
 
-        h2 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 30px;
-            font-weight: 600;
-        }
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% endblock %}
 
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #555;
-            font-weight: 500;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 12px 15px;
-            border: 2px solid #e1e5e9;
-            border-radius: 8px;
-            font-family: 'Arial', sans-serif;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            box-sizing: border-box;
-        }
-
-        input:focus, select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .submit_button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 15px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            width: 100%;
-            margin-top: 10px;
-        }
-
-        .submit_button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .submit_button:active {
-            transform: translateY(0);
-        }
-
-        .checkbox-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .checkbox-group input[type="checkbox"] {
-            width: auto;
-            transform: scale(1.2);
-        }
-
-        .form-row {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .required::after {
-            content: " *";
-            color: #e74c3c;
-        }
-
-        .input-hint {
-            font-size: 12px;
-            color: #7f8c8d;
-            margin-top: 5px;
-        }
-    </style>
-</head>
-<body>
+{% block content %}
 <div class="signup-container">
-    <h2>Create Employee Profile</h2>
-    <form method="POST" action="/auth/signup">
-        {% csrf_token %}
-        <div class="form-row">
-            <div class="form-group">
-                <label for="position" class="required">Position</label>
-                <select name="position" id="position" required>
-                    <option value="">Select a position</option>
-                    <option value="host">Host</option>
-                    <option value="waiter">Waiter</option>
-                    <option value="chef">Chef</option>
-                    <option value="manager">Manager</option>
-                    <option value="owner">Owner</option>
-                </select>
-            </div>
+  <h2>Create Employee Profile</h2>
 
-            <div class="form-group">
-                <label for="first_name" class="required">First Name</label>
-                <input type="text" placeholder="Enter first name" name="first_name" id="first_name" required>
-            </div>
+  {% if messages %}
+    <ul class="messages">
+      {% for m in messages %}
+        <li class="{{ m.tags }}">{{ m }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
 
-            <div class="form-group">
-                <label for="last_name" class="required">Last Name</label>
-                <input type="text" placeholder="Enter last name" name="last_name" id="last_name" required>
-            </div>
+  <form method="POST" action="{% url 'auth:signup' %}">
+    {% csrf_token %}
+    <div class="form-row">
 
-            <div class="form-group">
-                <label for="email" class="required">Email</label>
-                <input type="email" placeholder="Enter email address" name="email" id="email" required>
-            </div>
+      <div class="form-group">
+        <label for="role" class="required">Role</label>
+        <select name="role" id="role" required>
+          <option value="">Select a role</option>
+          <option value="host"   {% if form.role == 'host' %}selected{% endif %}>Host</option>
+          <option value="waiter" {% if form.role == 'waiter' %}selected{% endif %}>Waiter</option>
+          <option value="chef"   {% if form.role == 'chef' %}selected{% endif %}>Chef</option>
+          <option value="manager"{% if form.role == 'manager' %}selected{% endif %}>Manager</option>
+          <option value="owner"  {% if form.role == 'owner' %}selected{% endif %}>Owner</option>
+          <option value="admin"  {% if form.role == 'admin' %}selected{% endif %}>Admin</option>
+        </select>
+        {% if errors.role %}<div class="error-msg">{{ errors.role }}</div>{% endif %}
+      </div>
 
-            <div class="form-group">
-                <label for="username" class="required">Username</label>
-                <input type="text" placeholder="Choose a username" name="username" id="username" required>
-            </div>
+      <div class="form-group">
+        <label for="first_name" class="required">First Name</label>
+        <input type="text" name="first_name" id="first_name" value="{{ form.first_name|default:'' }}" required>
+      </div>
 
-            <div class="form-group">
-                <label for="password" class="required">Password</label>
-                <input type="password" placeholder="Create a password" name="password" id="password" required>
-            </div>
+      <div class="form-group">
+        <label for="last_name" class="required">Last Name</label>
+        <input type="text" name="last_name" id="last_name" value="{{ form.last_name|default:'' }}" required>
+      </div>
 
-            <div class="form-group">
-                <label for="phone_number" class="required">Phone Number</label>
-                <input type="tel" placeholder="Enter phone number" name="phone_number" id="phone_number" required>
-            </div>
+      <div class="form-group">
+        <label for="email" class="required">Email</label>
+        <input type="email" name="email" id="email" value="{{ form.email|default:'' }}" required>
+        {% if errors.email %}<div class="error-msg">{{ errors.email }}</div>{% endif %}
+      </div>
 
-            <div class="form-group">
-                <label for="bank_routing_number" class="required">Bank Routing Number</label>
-                <input type="text" placeholder="Enter 9-digit routing number" name="bank_routing_number" id="bank_routing_number"
-                       pattern="[0-9]{9}" maxlength="9" required>
-                <div class="input-hint">Must be exactly 9 digits</div>
-            </div>
+      <div class="form-group">
+        <label for="username" class="required">Username</label>
+        <input type="text" name="username" id="username" value="{{ form.username|default:'' }}" required>
+        {% if errors.username %}<div class="error-msg">{{ errors.username }}</div>{% endif %}
+      </div>
 
-            <div class="form-group">
-                <label for="bank_allowances" class="required">Bank Allowances ($)</label>
-                <input type="number" placeholder="0.00" name="bank_allowances" id="bank_allowances"
-                       step="0.01" min="0" required>
-            </div>
+      <div class="form-group">
+        <label for="password" class="required">Password</label>
+        <input type="password" name="password" id="password" required>
+        {% if errors.password %}<div class="error-msg">{{ errors.password }}</div>{% endif %}
+      </div>
 
-            <div class="checkbox-group">
-                <input type="checkbox" name="is_active_employee" id="is_active_employee" value="true" checked>
-                <label for="is_active_employee">Employee begins work immediately</label>
-            </div>
+      <div class="form-group">
+        <label for="phone_number" class="required">Phone Number</label>
+        <input type="tel" name="phone_number" id="phone_number" value="{{ form.phone|default:'' }}" required>
+        {% if errors.phone %}<div class="error-msg">{{ errors.phone }}</div>{% endif %}
+      </div>
 
-            <div class="form-group">
-                <label for="hire_date" class="required">Hire Date</label>
-                <input type="date" name="hire_date" id="hire_date" required>
-            </div>
+      <div class="form-group">
+        <label for="bank_routing_number" class="required">Bank Routing Number</label>
+        <input type="text" name="bank_routing_number" id="bank_routing_number"
+               value="{{ form.bank_routing_number|default:'' }}" pattern="[0-9]{9}" maxlength="9" required>
+        <div class="input-hint">Must be exactly 9 digits</div>
+      </div>
 
-            <button class="submit_button" type="submit">Create Employee Account</button>
-        </div>
-    </form>
+      <div class="form-group">
+        <label for="bank_allowances" class="required">Bank Allowances ($)</label>
+        <input type="number" step="0.01" min="0" name="bank_allowances" id="bank_allowances"
+               value="{{ form.bank_allowances|default:'' }}" required>
+        {% if errors.bank_allowances %}<div class="error-msg">{{ errors.bank_allowances }}</div>{% endif %}
+      </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" name="is_active_employee" id="is_active_employee" value="true"
+               {% if form.is_active_employee %}checked{% endif %}>
+        <label for="is_active_employee">Employee begins work immediately</label>
+      </div>
+
+      <div class="form-group">
+        <label for="hire_date" class="required">Hire Date</label>
+        <input type="date" name="hire_date" id="hire_date" value="{{ form.hire_date|default:'' }}" required>
+        {% if errors.hire_date %}<div class="error-msg">{{ errors.hire_date }}</div>{% endif %}
+      </div>
+
+      <button class="submit_button" type="submit">Create Employee Account</button>
+    </div>
+  </form>
 </div>
 
 <script>
-    document.getElementById('hire_date').valueAsDate = new Date();
+  // auto-set hire date to today
+  const hd = document.getElementById('hire_date');
+  if (hd && !hd.value) hd.valueAsDate = new Date();
 
+  // format phone number
+  document.getElementById('phone_number').addEventListener('input', e => {
+    let x = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+    e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+  });
 
-    document.getElementById('phone_number').addEventListener('input', function(e) {
-        let x = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
-        e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
-    });
-
-
-    document.getElementById('bank_routing_number').addEventListener('input', function(e) {
-        e.target.value = e.target.value.replace(/\D/g, '');
-    });
+  // restrict routing number to digits
+  document.getElementById('bank_routing_number').addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g, '');
+  });
 </script>
-</body>
-</html>
+{% endblock %}

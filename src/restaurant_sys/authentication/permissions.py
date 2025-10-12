@@ -5,6 +5,7 @@ class Permissions:
     # Tables
     VIEW_OPEN_TABLES = "view_open_tables"
     MARK_TABLE_STATUS = "mark_table_status"
+    #MANAGE_WAITLIST = "manage_waitlist"
 
     # Orders
     TAKE_ORDER = "take_order"
