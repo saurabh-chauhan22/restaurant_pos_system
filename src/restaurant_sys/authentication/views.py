@@ -51,6 +51,8 @@ ROLE_MAP = {
 def _parse_bool(val):
     return str(val).lower() in {"1", "true", "on", "yes"}
 
+@login_required()
+@has_permission_decorator('create_account')
 def signup(request):
     """
     Create Employee, assign role, create EmployeeProfile, log in, redirect.
