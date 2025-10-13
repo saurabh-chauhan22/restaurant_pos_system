@@ -15,21 +15,43 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
+from django.contrib.auth import views as auth_views
+from authentication import views as auth_views_custom  # to avoid conflict with django auth_views
+
+# Send permission denials to our custom view
+handler403 = "authentication.views.permission_denied"
+
 
 urlpatterns = [
+    # Django admin
     path("admin/", admin.site.urls),
-    path("", include("dashboard.urls")),
-     path('menu/', include('menu.urls')),   # menu app
-    path('orders/', include('orders.urls')),   # orders app
-    path('payments/', include('payments.urls')),   # payments app
-    path("",include('authentication.urls')), #authentication app
+
+    # Your existing apps
+    path("", include("dashboard.urls")),          # home/dashboard
+    path("menu/", include("menu.urls")),          # menu app
+    path("orders/", include("orders.urls")),      # orders app
+    path("payments/", include("payments.urls")),  # payments app
+    path("tables/", include("tables.urls")),      # tables app
+
+    # ---- Auth endpoints ----
+    # Simple login/logout using Django’s built-ins.
+    # Use templates/login.html for the login form.
+    path("login/",  auth_views.LoginView.as_view(template_name="login.html"), name="login"),
+    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+
+    # optional: also mount signup at root
+    path("signup/", auth_views_custom.signup, name="signup"),  # root-level signup
+   # path("signup/", include(("authentication.urls", "authentication"), namespace="auth_root")),
+
+    # All role-protected views from your authentication app
+    path("auth/", include(("authentication.urls", "authentication"), namespace="auth")),
+    
 ]
 
-# Include Django Debug Toolbar URLs in development
-if settings.DEBUG and 'debug_toolbar' in settings.INSTALLED_APPS:
-    urlpatterns += [
-        path('__debug__/', include('debug_toolbar.urls')),
-    ]
+# Debug toolbar (unchanged)
+if settings.DEBUG and "debug_toolbar" in settings.INSTALLED_APPS:
+    urlpatterns += [path("__debug__/", include("debug_toolbar.urls"))]

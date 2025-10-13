@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Orders Page</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 20px;
+            background-color: black;
+            color: white;
+        }
+
+        .grid-table {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(2, 200px);
+            gap: 10px;
+        }
+
+        .grid-item {
+            border: 2px solid white;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            background-color: crimson;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Manager Page - Orders</h1>
+    <nav>
+        <a href="Manager_Staff.html">Staff</a>
+        <a href="Manager_Orders.html">Orders</a>
+        <a href="Manager_Menu.html">Menu</a>
+        <a href="Manager_Logs.html">Logs</a>
+    </nav>
+
+    <div class="grid-table">
+        <div class="grid-item"grid-item></div>
+        <div class="grid-item"grid-item></div>
+        <div class="grid-item"grid-item></div>
+        <div class="grid-item"grid-item></div>
+        <div class="grid-item"grid-item></div>
+        <div class="grid-item"grid-item></div>
+        <div class="grid-item"grid-item></div>
+        <div class="grid-item"grid-item></div>
+        <div class="grid-item"grid-item></div>
+        <div class="grid-item"grid-item></div>
+    </div>
+
+    <button onclick="addOrder()">Add Order</button>
+    <button onclick="bumpOrder()">Bump Order</button>
+
+    <script>
+        let currentIndex = 0;
+        const gridItems = document.querySelectorAll('.grid-item');
+
+        function addOrder() {
+            if (currentIndex < gridItems.length) {
+                console.log(currentIndex);
+                gridItems[currentIndex].innerText = "Order #" + (currentIndex + 1) + " Order Information";
+                currentIndex++;
+            } else {
+                alert("All slots are full");
+            }
+        }
+
+        function bumpOrder() {
+            if (currentIndex === 0) {
+                alert("No orders to bump");
+            } else {
+                console.log(currentIndex);
+                for (let newIndex = 0; newIndex < currentIndex; newIndex++) {
+                    gridItems[newIndex].innerText = gridItems[newIndex + 1].innerText;
+                }
+                currentIndex--;
+            }
+        }
+    </script>
+</body>
+</html>

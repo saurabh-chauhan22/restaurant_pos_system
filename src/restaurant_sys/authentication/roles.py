@@ -7,6 +7,7 @@ class Host(AbstractUserRole):
         Permissions.LOGIN: True,
         Permissions.VIEW_OPEN_TABLES: True,
         Permissions.MARK_TABLE_STATUS: True,
+        #Permissions.MANAGE_WAITLIST: True,
     }
     description = "Host role with table management permissions"
     display_name = "Host"

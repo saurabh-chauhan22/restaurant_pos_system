@@ -10,6 +10,31 @@
             margin: 20px;
         }
 
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .welcome-text {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background-color: #c0392b;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .logout-btn:hover {
+            background-color: #e74c3c;
+        }
+
         .container {
             display: flex;
             gap: 20px;
@@ -30,55 +55,52 @@
             font-size: 16px;
             cursor: pointer;
         }
-
     </style>
 </head>
 <body>
-    <h1>Waiter Page</h1>
-    <div class="container">
-    <!--this will be the menu items on the left-->
-    <div class ="menu">
-        <h2>Menu:</h2>
-        <button onclick="additem('Burger')">Burger</button>
-        <button onclick="additem('Sandwich')">Sandwich</button>
-        <button onclick="additem('Fries')">Fries</button>
-        <button onclick="additem('Steak')">Steak</button>
+    <!-- Top bar -->
+    <div class="top-bar">
+        <div class="welcome-text">Welcome, {{ request.user.username }}</div>
+        <form method="post" action="{% url 'auth:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
     </div>
-    <!--this will be the list of items added-->
-    <div class="list">
-        <h2>Current Order:</h2>
-        <ul id="orderList" class="order-list">
-            <li id="placeholder">No Items Yet</li>
-        </ul>
-        <button class="clear" onclick="clearOrder()">Clear Order</button>
-    </div>
-    </div>
-    <script>
-    order = {}
 
-     function additem(item) {
-        console.log("clicked", item);
+    <h1>Waiter Page</h1>
+
+    <div class="container">
+        <!-- Menu items -->
+        <div class="menu">
+            <h2>Menu:</h2>
+            <button onclick="additem('Burger')">Burger</button>
+            <button onclick="additem('Sandwich')">Sandwich</button>
+            <button onclick="additem('Fries')">Fries</button>
+            <button onclick="additem('Steak')">Steak</button>
+        </div>
+
+        <!-- Order list -->
+        <div class="list">
+            <h2>Current Order:</h2>
+            <ul id="orderList" class="order-list">
+                <li id="placeholder">No Items Yet</li>
+            </ul>
+            <button class="clear" onclick="clearOrder()">Clear Order</button>
+        </div>
+    </div>
+
+    <script>
+    let order = {};
+
+    function additem(item) {
         const orderList = document.getElementById('orderList');
         const emptyMessage = document.getElementById('placeholder');
-
-        if (emptyMessage) {
-            emptyMessage.remove();
-        }
+        if (emptyMessage) emptyMessage.remove();
 
         if (order[item]) {
             order[item]++;
-            console.log("updating ", item, "to ", order[item]);
-            const li = document.getElementById(item);
-            if (li) {
-                 document.getElementById(item).textContent = `${item} x${order[item]}`;
-            } else {
-                let newli = document.createElement("li");
-                newli.id = item;
-                newli.textContent = `${item} x1`;
-                orderList.appendChild(newli);
-            }
+            document.getElementById(item).textContent = `${item} x${order[item]}`;
         } else {
-            console.log("Adding ", item);
             order[item] = 1;
             const li = document.createElement('li');
             li.id = item;
@@ -88,9 +110,7 @@
     }
 
     function clearOrder() {
-        console.log("clearOrder was called");
-        const orderList = document.getElementById('orderList');
-        orderList.innerHTML = '<li id="placeholder">No Items Yet</li>';
+        document.getElementById('orderList').innerHTML = '<li id="placeholder">No Items Yet</li>';
         order = {};
     }
     </script>

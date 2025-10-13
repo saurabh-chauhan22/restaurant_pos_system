@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tables Management - Restaurant Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="host-page-title">Tables Management</h1>
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>All Tables</h2>
+        <a href="{% url 'host_view' %}" class="btn btn-primary">
+            <i class="fas fa-arrow-left"></i> Back to Host Page
+        </a>
+    </div>
+    
+    <div class="tables">
+        {% for table in tables %}
+            <div class="table {% if table.status == 'Seated' %}table-seated{% elif table.status == 'Ready' %}table-ready{% elif table.status == 'Cleaned' %}table-cleaned{% else %}table-closed{% endif %}">
+                <div class="table-number">Table {{ table.table_id }}</div>
+                <div class="table-status">{{ table.get_status_display }}</div>
+                <div class="table-seats">Seats: {{ table.seat_count }}</div>
+            </div>
+        {% empty %}
+            <div class="alert alert-info">
+                <h4>No tables found</h4>
+                <p>There are currently no tables in the system. Go to the host page to add some tables.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
