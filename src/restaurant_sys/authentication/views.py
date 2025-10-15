@@ -178,6 +178,8 @@ def signup(request):
             return redirect("auth:waiter_menu")
         if role_key == "host":
             return redirect("auth:host_menu")
+        if role_key == "chef":
+            return redirect("auth:kitchen_orders")
         return redirect("home")
 
     # GET
@@ -204,6 +206,8 @@ def login_view(request):
                 return redirect("auth:waiter_menu")
             if has_permission(user, "view_open_tables"):
                 return redirect("host_view")
+            if has_permission(user, "see_kitchen_orders"):
+                return redirect("auth:kitchen_orders")
             return redirect("home")
 
         messages.error(request, "Invalid Username or password")

@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,6 +11,36 @@
             margin: 20px;
             background-color: black;
             color: white;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: #111;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .welcome-text {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background-color: crimson;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background-color: darkred;
         }
 
         .grid-table {
@@ -25,6 +56,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            background-color: #1a1a1a;
         }
 
         button {
@@ -38,21 +70,35 @@
             cursor: pointer;
         }
 
+        button:hover {
+            background-color: darkred;
+        }
     </style>
 </head>
 <body>
+
+    <!-- ✅ Top bar -->
+    <div class="top-bar">
+        <div class="welcome-text">Welcome, {{ request.user.username }}</div>
+        <form method="post" action="{% url 'auth:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+    </div>
+
     <h1>Cook Page</h1>
+
     <div class="grid-table">
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
     </div>
 
     <button onclick="addOrder()">Add Order</button>
@@ -64,8 +110,7 @@
 
         function addOrder() {
             if (currentIndex < gridItems.length) {
-                console.log(currentIndex);
-                gridItems[currentIndex].innerText = "Order #" + (currentIndex + 1) + " Order Information";
+                gridItems[currentIndex].innerText = "Order #" + (currentIndex + 1) + " — Order Information";
                 currentIndex++;
             } else {
                 alert("All slots are full");
@@ -76,10 +121,10 @@
             if (currentIndex === 0) {
                 alert("No orders to bump");
             } else {
-                console.log(currentIndex);
-                for (let newIndex = 0; newIndex < currentIndex; newIndex++) {
+                for (let newIndex = 0; newIndex < currentIndex - 1; newIndex++) {
                     gridItems[newIndex].innerText = gridItems[newIndex + 1].innerText;
                 }
+                gridItems[currentIndex - 1].innerText = "";
                 currentIndex--;
             }
         }
