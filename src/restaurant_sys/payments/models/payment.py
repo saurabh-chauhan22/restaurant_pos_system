@@ -6,7 +6,13 @@ from orders.models import Order
 
 class Payment(models.Model):
     id = models.AutoField(primary_key=True)
-    order = models.ForeignKey(Order, on_delete=models.CASCADE, help_text="Associated order")
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        help_text="Associated order"
+    )
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     tax = models.DecimalField(max_digits=10, decimal_places=2)
     gratuity = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
