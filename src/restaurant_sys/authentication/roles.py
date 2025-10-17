@@ -46,6 +46,8 @@ class Manager(AbstractUserRole):
         Permissions.ADD_REMOVE_WORKERS: True,
         Permissions.MODIFY_MENU: True,
         Permissions.APPROVE_PRICE_CHANGE: True,
+        Permissions.VIEW_DASHBOARD: True,
+        Permissions.CREATE_ACCOUNT: True,
     }
     description = "Manager with elevated permissions"
     display_name = "Manager"
