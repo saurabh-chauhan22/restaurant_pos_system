@@ -8,17 +8,16 @@ class TableStatusEnum(models.TextChoices):
     CLOSED = "Closed", "Closed"
 
 class Tables(models.Model):
-    table_id = models.AutoField(primary_key=True)
-    seat_count = models.IntegerField()
+    capacity = models.PositiveIntegerField()
     status = models.CharField(max_length=10, choices=TableStatusEnum.choices, default=TableStatusEnum.READY)
 
     class Meta:
-        db_table = "Tables"
+        db_table = "restaurant_tables"
 
     def __str__(self):
-        return f"Table {self.table_id} ({self.status})"
+        return f"Table {self.pk} ({self.status})"
     
     def get_status_display(self):
         """Get the display value for the status field"""
         return dict(TableStatusEnum.choices)[self.status]
-
+    

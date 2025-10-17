@@ -36,7 +36,7 @@ def test_host_view_seat_customer_happy_path(client):
     assign_role(user, "host")
     client.login(username="host2", password="pw")
 
-    table = Tables.objects.create(seat_count=2, status="Ready")
+    table = Tables.objects.create(capacity=2, status="Ready")
 
     resp = client.post(
         reverse("host_view"),

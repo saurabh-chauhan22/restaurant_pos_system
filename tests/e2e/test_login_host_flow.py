@@ -16,7 +16,7 @@ def test_login_and_navigate_host(live_server, selenium_driver):
         role="host",
     )
     assign_role(user, "host")
-    Tables.objects.create(seat_count=2, status="Ready")
+    Tables.objects.create(capacity=2, status="Ready")
 
     driver = selenium_driver
     driver.get(live_server.url + "/login/")

@@ -30,15 +30,15 @@ class EmployeeAdmin(admin.ModelAdmin):
 @admin.register(EmployeeProfile)
 class EmployeeProfileAdmin(admin.ModelAdmin):
     """Admin configuration for EmployeeProfile model"""
-    list_display = ('user', 'position', 'position2', 'is_active_employee', 'hire_date', 'bank_allowances')
-    list_filter = ('is_active_employee', 'position', 'hire_date')
-    search_fields = ('user__username', 'user__first_name', 'user__last_name', 'position', 'position2')
+    list_display = ('user', 'hire_date', 'bank_allowances')
+    list_filter = ('hire_date',)
+    search_fields = ('user__username', 'user__first_name', 'user__last_name')
     ordering = ('user__username',)
     readonly_fields = ('hire_date',)
     
     fieldsets = (
         ('Employee Information', {
-            'fields': ('user', 'position', 'position2', 'is_active_employee', 'hire_date')
+            'fields': ('user', 'hire_date')
         }),
         ('Banking Information', {
             'fields': ('bank_routing_number', 'bank_allowances')

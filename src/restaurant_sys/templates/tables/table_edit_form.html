@@ -5,9 +5,9 @@
       hx-on::after-request="if(event.detail.successful) $('#editTableModal').modal('hide');">
     {% csrf_token %}
     <div class="mb-3">
-        <label for="edit_seat_count" class="form-label">Number of Seats</label>
-        <input type="number" class="form-control" id="edit_seat_count" name="seat_count" 
-               value="{{ table.seat_count }}" min="1" max="20" required>
+        <label for="edit_capacity" class="form-label">Number of Seats</label>
+        <input type="number" class="form-control" id="edit_capacity" name="capacity" 
+               value="{{ table.capacity }}" min="1" max="20" required>
     </div>
     <div class="mb-3">
         <label for="edit_status" class="form-label">Table Status</label>

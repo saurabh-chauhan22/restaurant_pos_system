@@ -11,9 +11,9 @@ class TableForm(forms.ModelForm):
     
     class Meta:
         model = Tables
-        fields = ['seat_count', 'status']
+        fields = ['capacity', 'status']
         widgets = {
-            'seat_count': forms.NumberInput(attrs={
+            'capacity': forms.NumberInput(attrs={
                 'class': 'form-control',
                 'min': '1',
                 'max': '20',
@@ -24,19 +24,19 @@ class TableForm(forms.ModelForm):
             })
         }
         labels = {
-            'seat_count': 'Number of Seats',
+            'capacity': 'Number of Seats',
             'status': 'Table Status'
         }
 
-    def clean_seat_count(self):
-        seat_count = self.cleaned_data.get('seat_count')
-        if seat_count is None:
+    def clean_capacity(self):
+        capacity = self.cleaned_data.get('capacity')
+        if capacity is None:
             raise ValidationError("Seat count is required")
-        if seat_count < 1:
+        if capacity < 1:
             raise ValidationError("Seat count must be at least 1")
-        if seat_count > 20:
+        if capacity > 20:
             raise ValidationError("Seat count cannot exceed 20")
-        return seat_count
+        return capacity
 
     def clean_status(self):
         status = self.cleaned_data.get('status')

@@ -19,7 +19,7 @@
             <div class="table {% if table.status == 'Seated' %}table-seated{% elif table.status == 'Ready' %}table-ready{% elif table.status == 'Cleaned' %}table-cleaned{% else %}table-closed{% endif %}">
                 <div class="table-number">Table {{ table.table_id }}</div>
                 <div class="table-status">{{ table.get_status_display }}</div>
-                <div class="table-seats">Seats: {{ table.seat_count }}</div>
+                <div class="table-seats">Seats: {{ table.capacity }}</div>
             </div>
         {% empty %}
             <div class="alert alert-info">

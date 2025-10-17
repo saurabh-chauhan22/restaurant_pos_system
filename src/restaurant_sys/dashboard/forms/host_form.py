@@ -19,13 +19,14 @@ class HostForm(forms.Form):
     )
     customer_phone_no = forms.CharField(
         max_length=15, 
-        required=False, 
+        required=True, 
         label="Customer Phone Number",
         widget=forms.TextInput(attrs={
             'type': 'tel',
             'placeholder': '(555) 123-4567',
             'pattern': '^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$',
-            'title': 'Please enter a valid US phone number (e.g., (555) 123-4567)'
+            'title': 'Please enter a valid US phone number (e.g., (555) 123-4567)',
+            'required': True
         })
     )
     customer_email = forms.EmailField(required=False, label="Customer Email")
@@ -51,46 +52,54 @@ class HostForm(forms.Form):
     def clean_customer_phone_no(self):
         phone_no = self.cleaned_data.get('customer_phone_no')
         
-        # If phone number is provided, validate it
-        if phone_no:
-            # Remove all non-digit characters for validation
-            digits_only = re.sub(r'\D', '', phone_no)
-            
-            # Check if it's a valid US phone number (10 digits)
-            if len(digits_only) != 10:
-                raise ValidationError(
-                    "Please enter a valid US phone number with 10 digits. "
-                    "Examples: (555) 123-4567, 555-123-4567, 5551234567"
-                )
-            
-            # Check if it starts with a valid area code (not 0 or 1)
-            if digits_only[0] in ['0', '1']:
-                raise ValidationError(
-                    "Area code cannot start with 0 or 1. Please enter a valid US phone number."
-                )
-            
-            # Check if the exchange code (second set of 3 digits) doesn't start with 0 or 1
-            if digits_only[3] in ['0', '1']:
-                raise ValidationError(
-                    "Exchange code cannot start with 0 or 1. Please enter a valid US phone number."
-                )
-            
-            # Format the phone number consistently
-            formatted_phone = f"({digits_only[:3]}) {digits_only[3:6]}-{digits_only[6:]}"
-            return formatted_phone
+        # Phone number is required
+        if not phone_no:
+            raise ValidationError("Customer phone number is required.")
         
-        return phone_no
+        # Remove all non-digit characters for validation
+        digits_only = re.sub(r'\D', '', phone_no)
+        
+        # Check if it's a valid US phone number (10 digits)
+        if len(digits_only) != 10:
+            raise ValidationError(
+                "Please enter a valid US phone number with 10 digits. "
+                "Examples: (555) 123-4567, 555-123-4567, 5551234567"
+            )
+        
+        # Check if it starts with a valid area code (not 0 or 1)
+        if digits_only[0] in ['0', '1']:
+            raise ValidationError(
+                "Area code cannot start with 0 or 1. Please enter a valid US phone number."
+            )
+        
+        # Check if the exchange code (second set of 3 digits) doesn't start with 0 or 1
+        if digits_only[3] in ['0', '1']:
+            raise ValidationError(
+                "Exchange code cannot start with 0 or 1. Please enter a valid US phone number."
+            )
+        
+        # Format the phone number consistently
+        formatted_phone = f"({digits_only[:3]}) {digits_only[3:6]}-{digits_only[6:]}"
+        return formatted_phone
 
     def clean(self):
         cleaned_data = super().clean()
-        number_of_people = self.clean_number_of_people()
-        selected_table = self.clean_customer_table_no()
+        number_of_people = cleaned_data.get('number_of_people')
+        selected_table = cleaned_data.get('customer_table_no')
 
+        # Validate that the number of people doesn't exceed table capacity
         if number_of_people and selected_table:
-            if number_of_people > selected_table.seat_count:
+            if number_of_people > selected_table.capacity:
                 raise ValidationError(
-                    f"Table {selected_table.table_id} can only seat {selected_table.seat_count} people, "
+                    f"❌ Table {selected_table.table_id} can only seat {selected_table.capacity} people, "
                     f"but you selected {number_of_people} people. Please choose a larger table or reduce the party size."
+                )
+            
+            # Additional check: ensure table is available
+            if selected_table.status != 'Ready':
+                raise ValidationError(
+                    f"❌ Table {selected_table.table_id} is currently {selected_table.get_status_display()}. "
+                    f"Please select an available table."
                 )
         
         return cleaned_data

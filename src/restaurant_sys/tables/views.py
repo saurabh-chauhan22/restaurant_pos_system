@@ -84,7 +84,7 @@ def get_tables_json(request):
     for table in tables:
         tables_data.append({
             'id': table.table_id,
-            'seat_count': table.seat_count,
+            'capacity': table.capacity,
             'status': table.status,
             'status_display': table.get_status_display()
         })
