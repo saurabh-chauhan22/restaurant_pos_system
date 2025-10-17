@@ -1,105 +1,147 @@
+# forms/host_form.py
 from django import forms
 from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
 import re
-from tables.models import Tables
 
-__all__ = [
-    "HostForm",
-]
+from orders.models.customer import Customer
+from tables.models import Tables, TableStatusEnum
 
-class HostForm(forms.Form):
-    customer_name = forms.CharField(max_length=100, required=True, label="Customer Name")
-    number_of_people = forms.IntegerField(min_value=1, max_value=20, required=True, label="Number of People")
-    customer_table_no = forms.ModelChoiceField(
-        queryset=Tables.objects.filter(status='Ready'),
+
+class HostForm(forms.ModelForm):
+    """Form for seating customers at tables"""
+    number_of_people = forms.IntegerField(
+        min_value=1,
         required=True,
-        label="Assign Table",
-        empty_label="Select a table"
-    )
-    customer_phone_no = forms.CharField(
-        max_length=15, 
-        required=True, 
-        label="Customer Phone Number",
-        widget=forms.TextInput(attrs={
-            'type': 'tel',
-            'placeholder': '(555) 123-4567',
-            'pattern': '^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$',
-            'title': 'Please enter a valid US phone number (e.g., (555) 123-4567)',
-            'required': True
+        label="Number of People",
+        widget=forms.NumberInput(attrs={
+            'class': 'form-control',
+            'min': '1',
+            'placeholder': 'Enter number of people'
         })
     )
-    customer_email = forms.EmailField(required=False, label="Customer Email")
-
-    def clean_customer_name(self):
-        customer_name = self.cleaned_data.get('customer_name')
-        if not customer_name:
-            raise ValidationError("Customer name is required")
-        return customer_name
     
-    def clean_customer_table_no(self):
-        customer_table_no = self.cleaned_data.get('customer_table_no')
-        if not customer_table_no:
-            raise ValidationError("Table is required")
-        return customer_table_no
+    class Meta:
+        model = Customer
+        fields = ['customer_name', 'customer_phone_no', 'customer_email', 'customer_table_no']
+        labels = {
+            'customer_name': 'Customer Name',
+            'customer_phone_no': 'Phone Number',
+            'customer_email': 'Email Address (Optional)',
+            'customer_table_no': 'Select Table',
+        }
+        widgets = {
+            'customer_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter customer name',
+                'required': True,
+                'autofocus': True
+            }),
+            'customer_phone_no': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '(555) 555-5555',
+                'required': True,
+                'maxlength': '15'
+            }),
+            'customer_email': forms.EmailInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'customer@example.com'
+            }),
+            'customer_table_no': forms.Select(attrs={
+                'class': 'form-control',
+                'required': True
+            }),
+        }
     
-    def clean_number_of_people(self):
-        number_of_people = self.cleaned_data.get('number_of_people')
-        if not number_of_people:
-            raise ValidationError("Number of people is required")
-        return number_of_people
-    
-    def clean_customer_phone_no(self):
-        phone_no = self.cleaned_data.get('customer_phone_no')
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         
-        # Phone number is required
-        if not phone_no:
-            raise ValidationError("Customer phone number is required.")
+        # Only show READY, non-deleted tables
+        self.fields['customer_table_no'].queryset = Tables.available.filter(
+            status=TableStatusEnum.READY
+        ).order_by('pk')
         
-        # Remove all non-digit characters for validation
-        digits_only = re.sub(r'\D', '', phone_no)
+        # Customize the dropdown display
+        self.fields['customer_table_no'].label_from_instance = lambda obj: f"Table {obj.pk} (Capacity: {obj.capacity})"
         
-        # Check if it's a valid US phone number (10 digits)
-        if len(digits_only) != 10:
-            raise ValidationError(
-                "Please enter a valid US phone number with 10 digits. "
-                "Examples: (555) 123-4567, 555-123-4567, 5551234567"
-            )
+        # Make email optional
+        self.fields['customer_email'].required = False
         
-        # Check if it starts with a valid area code (not 0 or 1)
-        if digits_only[0] in ['0', '1']:
-            raise ValidationError(
-                "Area code cannot start with 0 or 1. Please enter a valid US phone number."
-            )
-        
-        # Check if the exchange code (second set of 3 digits) doesn't start with 0 or 1
-        if digits_only[3] in ['0', '1']:
-            raise ValidationError(
-                "Exchange code cannot start with 0 or 1. Please enter a valid US phone number."
-            )
-        
-        # Format the phone number consistently
-        formatted_phone = f"({digits_only[:3]}) {digits_only[3:6]}-{digits_only[6:]}"
-        return formatted_phone
+        # Add empty label for table dropdown
+        self.fields['customer_table_no'].empty_label = "-- Select a Table --"
 
     def clean(self):
+        """Cross-field validation: number_of_people must not exceed table capacity"""
         cleaned_data = super().clean()
-        number_of_people = cleaned_data.get('number_of_people')
-        selected_table = cleaned_data.get('customer_table_no')
+        table = cleaned_data.get('customer_table_no')
+        num_people = cleaned_data.get('number_of_people')
 
-        # Validate that the number of people doesn't exceed table capacity
-        if number_of_people and selected_table:
-            if number_of_people > selected_table.capacity:
+        if table and num_people:
+            if num_people > table.capacity:
                 raise ValidationError(
-                    f"❌ Table {selected_table.table_id} can only seat {selected_table.capacity} people, "
-                    f"but you selected {number_of_people} people. Please choose a larger table or reduce the party size."
+                    f"Selected table capacity is {table.capacity}. Number of people cannot exceed capacity."
+                )
+        return cleaned_data
+    
+    def clean_customer_name(self):
+        """Validate customer name"""
+        name = self.cleaned_data.get('customer_name')
+        if name:
+            name = name.strip()
+            if len(name) < 2:
+                raise ValidationError("Customer name must be at least 2 characters long")
+            if not re.match(r'^[a-zA-Z\s\'-]+$', name):
+                raise ValidationError("Customer name can only contain letters, spaces, hyphens, and apostrophes")
+        return name
+    
+    def clean_customer_phone_no(self):
+        """Validate and format phone number (max 15 chars as per model)"""
+        phone = self.cleaned_data.get('customer_phone_no')
+        if phone:
+            # Remove all non-digit characters
+            digits_only = re.sub(r'\D', '', phone)
+            
+            # Check if it's a valid 10-digit US phone number
+            if len(digits_only) != 10:
+                raise ValidationError("Please enter a valid 10-digit phone number")
+            
+            # Format as (XXX) XXX-XXXX (exactly 14 chars with formatting)
+            formatted_phone = f"({digits_only[:3]}) {digits_only[3:6]}-{digits_only[6:]}"
+            
+            # Ensure it fits in the 15 char limit
+            if len(formatted_phone) > 15:
+                raise ValidationError("Phone number is too long")
+            
+            return formatted_phone
+        
+        return phone
+    
+    def clean_customer_table_no(self):
+        """Validate table is READY and available"""
+        table = self.cleaned_data.get('customer_table_no')
+        
+        if table:
+            # Check if table is deleted
+            if table.is_deleted:
+                raise ValidationError(
+                    f"Table {table.pk} is currently in maintenance and not available"
                 )
             
-            # Additional check: ensure table is available
-            if selected_table.status != 'Ready':
+            # Check if table status is READY
+            if table.status != TableStatusEnum.READY:
                 raise ValidationError(
-                    f"❌ Table {selected_table.table_id} is currently {selected_table.get_status_display()}. "
-                    f"Please select an available table."
+                    f"Table {table.pk} is currently {table.get_status_display()}. "
+                    f"Please select a ready table."
                 )
         
-        return cleaned_data
+        return table
+    
+    def save(self, commit=True):
+        """Save customer with card_no as None"""
+        customer = super().save(commit=False)
+        # Set customer_card_no to None as per your model default
+        customer.customer_card_no = None
+        
+        if commit:
+            customer.save()
+        
+        return customer

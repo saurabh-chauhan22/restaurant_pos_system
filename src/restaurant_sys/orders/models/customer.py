@@ -1,6 +1,4 @@
 from django.db import models
-import uuid
-
 
 class Customer(models.Model):
     """Aligns with initial migration fields used by HostView."""
@@ -21,5 +19,5 @@ class Customer(models.Model):
         '''
         get the customer object for the table no
         '''
-        return self.customer_table_no    
+        return self.customer_table_no.pk    
     
