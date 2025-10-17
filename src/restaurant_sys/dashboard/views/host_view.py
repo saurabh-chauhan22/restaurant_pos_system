@@ -66,7 +66,6 @@ class HostView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
             table = form.cleaned_data['customer_table_no']
             table.status = TableStatusEnum.SEATED
             table.save(update_fields=['status'])
-            
         return response
     
     def form_invalid(self, form):

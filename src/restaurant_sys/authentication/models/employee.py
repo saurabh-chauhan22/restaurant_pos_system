@@ -7,7 +7,7 @@ class Employee(AbstractUser):
     """Basic User model for authentication"""
     phone_number = models.CharField(max_length=15, validators=[RegexValidator(r'^\+?1?\d{9,15}$')])
     class Meta:
-        db_table = 'employee'
+        db_table = 'employees'
     
     def __str__(self):
         return self.username

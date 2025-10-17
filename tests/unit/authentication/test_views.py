@@ -1,6 +1,7 @@
 import pytest
 from django.urls import reverse
 from django.contrib.auth import get_user_model
+from rolepermissions.roles import assign_role
 
 
 User = get_user_model()
@@ -19,8 +20,8 @@ def test_login_post_valid_redirects(client):
         username="w",
         password="pw",
         phone_number="1234567890",
-        role="waiter",
     )
+    assign_role(user, "waiter")
     resp = client.post(reverse("auth:login"), {"username": "w", "password": "pw"})
     assert resp.status_code in (302, 303)
 

@@ -16,7 +16,6 @@ def test_employee_create_and_defaults():
         phone_number="1234567890",
     )
     assert user.pk is not None
-    assert user.role in {c[0] for c in User.ROLE_CHOICES}
     assert str(user) == user.username
 
 
@@ -44,10 +43,8 @@ def test_employee_profile_create_and_str():
 
     profile = EmployeeProfile.objects.create(
         user=user,
-        position="Host",
         bank_routing_number="123456789",
         bank_allowances="0.00",
-        is_active_employee=True,
     )
 
     assert profile.pk is not None

@@ -19,25 +19,25 @@ class SoftDeleteManager(models.Manager):
 
 class Tables(models.Model):
     """Restaurant tables - pk is the table number"""
-    
+
     capacity = models.IntegerField(help_text="Number of seats at this table")
     status = models.CharField(
         max_length=20,
         choices=TableStatusEnum.choices,
-        default=TableStatusEnum.READY
+        default=TableStatusEnum.READY,
     )
     is_deleted = models.BooleanField(default=False, db_index=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
-    
+
     # Two managers
     objects = models.Manager()  # All tables (including deleted)
     available = SoftDeleteManager()  # Only non-deleted tables
-    
+
     class Meta:
         verbose_name_plural = "Tables"
-        ordering = ['pk']
-        db_table = 'tables'
-    
+        ordering = ["pk"]
+        db_table = "tables"
+
     def save(self, *args, **kwargs):
         """Automatically update status based on is_deleted flag"""
         if self.is_deleted:
@@ -48,18 +48,18 @@ class Tables(models.Model):
             if self.status == TableStatusEnum.MAINTENANCE:
                 self.status = TableStatusEnum.READY
             self.deleted_at = None
-        
+
         super().save(*args, **kwargs)
-    
+
     def soft_delete(self):
         """Mark table as deleted - status automatically set to MAINTENANCE"""
         self.is_deleted = True
         self.save()
-    
+
     def restore(self):
         """Restore deleted table - status automatically set to READY"""
         self.is_deleted = False
         self.save()
-    
+
     def __str__(self):
         return f"Table {self.pk}"

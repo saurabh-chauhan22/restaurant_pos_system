@@ -14,7 +14,6 @@ def test_host_view_get_context(client):
         username="host1",
         password="pw",
         phone_number="1234567890",
-        role="host",
     )
     assign_role(user, "host")
     client.login(username="host1", password="pw")
@@ -26,12 +25,37 @@ def test_host_view_get_context(client):
 
 
 @pytest.mark.django_db
+def test_host_view_capacity_validation(client):
+    user = User.objects.create_user(
+        username="host3",
+        password="pw",
+        phone_number="1234567890",
+    )
+    assign_role(user, "host")
+    client.login(username="host3", password="pw")
+
+    table = Tables.objects.create(capacity=2, status="Ready")
+
+    resp = client.post(
+        reverse("host_view"),
+        data={
+            "customer_name": "Bob",
+            "number_of_people": 3,
+            "customer_table_no": table.pk,
+            "customer_phone_no": "2234567890",
+        },
+        follow=True,
+    )
+    assert resp.status_code == 200
+    assert "can only seat" in resp.content.decode()
+
+
+@pytest.mark.django_db
 def test_host_view_seat_customer_happy_path(client):
     user = User.objects.create_user(
         username="host2",
         password="pw",
         phone_number="1234567890",
-        role="host",
     )
     assign_role(user, "host")
     client.login(username="host2", password="pw")
@@ -44,6 +68,7 @@ def test_host_view_seat_customer_happy_path(client):
             "customer_name": "Alice",
             "number_of_people": 2,
             "customer_table_no": table.pk,
+            "customer_phone_no": "2234567890",
         },
         follow=True,
     )

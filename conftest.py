@@ -33,9 +33,11 @@ def chrome_options():
 @pytest.fixture(scope="session")
 def selenium_driver(chrome_options):
     from selenium import webdriver
+    from selenium.webdriver.chrome.service import Service
     from webdriver_manager.chrome import ChromeDriverManager
 
-    driver = webdriver.Chrome(ChromeDriverManager().install(), options=chrome_options)
+    service = Service(ChromeDriverManager().install())
+    driver = webdriver.Chrome(service=service, options=chrome_options)
     yield driver
     driver.quit()
 
