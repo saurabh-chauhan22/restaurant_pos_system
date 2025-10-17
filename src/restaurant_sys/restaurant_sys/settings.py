@@ -46,7 +46,9 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "authentication",
+    "crispy_bootstrap5",
     "django_bootstrap5",
+    'crispy_forms',
     "dashboard",
     "menu",
     "orders",
@@ -56,6 +58,9 @@ INSTALLED_APPS = [
     "rolepermissions",
 ]
 
+CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
+
+CRISPY_TEMPLATE_PACK = "bootstrap5"
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -66,7 +71,6 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-AUTH_USER_MODEL = "authentication.EmployeeUser"
 
 ROLEPERMISSIONS_MODULE = "authentication.roles"
 
@@ -137,6 +141,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = "static/"
+
+STATIC_ROOT = BASE_DIR / "staticfiles"  # Directory where static files will be collected
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",  # for project-wide static files

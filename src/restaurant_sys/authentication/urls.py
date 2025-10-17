@@ -35,6 +35,6 @@ urlpatterns = [
     # Signup and login
     path("login/",  views.login_view, name="login"),      # <- use custom login
     path("logout/", views.logout_view, name="logout"),    # or LogoutView.as_view(next_page="home")
-    path("signup/", views.signup, name="signup"),
+    path("signup/", views.EmployeeSignupView.as_view(), name="signup"),
     #path("logout/", LogoutView.as_view(), name="logout"),
 ]

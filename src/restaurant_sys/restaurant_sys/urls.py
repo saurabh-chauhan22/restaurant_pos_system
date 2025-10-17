@@ -36,7 +36,7 @@ urlpatterns = [
     path("orders/", include("orders.urls")),      # orders app
     path("payments/", include("payments.urls")),  # payments app
     path("tables/", include("tables.urls")),      # tables app
-
+   
     # ---- Auth endpoints ----
     # Simple login/logout using Django’s built-ins.
     # Use templates/login.html for the login form.
@@ -44,7 +44,7 @@ urlpatterns = [
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
 
     # optional: also mount signup at root
-    path("signup/", auth_views_custom.signup, name="signup"),  # root-level signup
+    # path("signup/", auth_views_custom.signup, name="signup"),  # root-level signup
    # path("signup/", include(("authentication.urls", "authentication"), namespace="auth_root")),
 
     # All role-protected views from your authentication app

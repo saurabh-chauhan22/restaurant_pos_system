@@ -51,139 +51,51 @@ ROLE_MAP = {
 def _parse_bool(val):
     return str(val).lower() in {"1", "true", "on", "yes"}
 
-@login_required()
-@has_permission_decorator('create_account')
-def signup(request):
-    """
-    Create Employee, assign role, create EmployeeProfile, log in, redirect.
-    Shows field-specific errors instead of a single generic message.
-    """
-    if request.method == "POST":
-        # --- pull data ---
-        username    = (request.POST.get("username") or "").strip()
-        email       = (request.POST.get("email") or "").strip()
-        phone       = (request.POST.get("phone") or request.POST.get("phone_number") or "").strip()
-        password    = request.POST.get("password") or ""
-        first_name  = (request.POST.get("first_name") or "").strip()
-        last_name   = (request.POST.get("last_name") or "").strip()
+from django.contrib.auth import login
+from django.urls import reverse_lazy
+from django.views.generic import CreateView
+from django.contrib import messages
+from django.db import transaction
+from .models import Employee, EmployeeProfile
+from .forms import EmployeeSignupForm
+from rolepermissions.roles import assign_role
 
-        # accept role from either "role" or "position"
-        role_key    = (request.POST.get("role") or request.POST.get("position") or "").strip().lower()
+class EmployeeSignupView(CreateView):
+    model = Employee
+    form_class = EmployeeSignupForm
+    template_name = 'signup.html'
+    success_url = reverse_lazy('home')  # Redirect to home after successful signup
 
-        position               = (request.POST.get("position") or role_key or "host").strip()
-        bank_routing_number    = (request.POST.get("bank_routing_number") or "").strip()
-        bank_allowances_raw    = (request.POST.get("bank_allowances") or "").strip()
-        is_active_employee_raw = request.POST.get("is_active_employee", "")
-        hire_date_raw          = (request.POST.get("hire_date") or "").strip()
+    def form_valid(self, form):
+        # Save the Employee object
+        user = form.save(commit=False)
+        user.set_password(form.cleaned_data['password'])
+        user.save()
 
-        # for repopulating the form when returning with errors
-        form_data = {
-            "username": username,
-            "email": email,
-            "phone": phone,
-            "first_name": first_name,
-            "last_name": last_name,
-            "role": role_key,
-            "position": position,
-            "bank_routing_number": bank_routing_number,
-            "bank_allowances": bank_allowances_raw,
-            "is_active_employee": is_active_employee_raw,
-            "hire_date": hire_date_raw,
-        }
+        # Assign roles to the user using assign_role
+        roles = form.cleaned_data['roles']
+        for role in roles:
+            assign_role(user, role.name)  # Assign the role to the user
 
-        # --- validation with field-specific errors ---
-        errors = {}
+        # Create EmployeeProfile
+        EmployeeProfile.objects.create(
+            user=user,
+            bank_routing_number=form.cleaned_data['bank_routing_number'],
+            bank_allowances=form.cleaned_data['bank_allowances'],
+            hire_date=form.cleaned_data['hire_date'],
+        )
 
-        if not username:
-            errors["username"] = "Username is required."
-        if not email:
-            errors["email"] = "Email is required."
-        if not phone:
-            errors["phone"] = "Phone number is required."
-        if not password:
-            errors["password"] = "Password is required."
+        # # Log the user in after successful creation
+        # login(self.request, user)
 
-        if not role_key:
-            errors["role"] = "Please select a role."
-        elif role_key not in ROLE_MAP:
-            errors["role"] = "Invalid role. Choose one of: host, waiter, chef, manager, owner, admin."
+        # Success: Redirect to the home page
+        messages.success(self.request, "Account created successfully!")
+        return super().form_valid(form)
+    
+    def form_invalid(self, form):
+        # In case of form errors, render with errors and form data
+        return self.render_to_response(self.get_context_data(form=form))
 
-        # duplicates
-        if username and Employee.objects.filter(username__iexact=username).exists():
-            errors["username"] = f'Username "{username}" is already taken.'
-        if email and Employee.objects.filter(email__iexact=email).exists():
-            errors["email"] = f'Email "{email}" is already registered.'
-
-        # bank_allowances
-        try:
-            bank_allowances = Decimal(bank_allowances_raw) if bank_allowances_raw else Decimal("0.00")
-        except (InvalidOperation, TypeError):
-            errors["bank_allowances"] = "Bank allowances must be a valid number (e.g., 0.00)."
-            bank_allowances = Decimal("0.00")
-
-        # is_active
-        is_active_employee = _parse_bool(is_active_employee_raw)
-
-        # hire_date
-        try:
-            if hire_date_raw:
-                y, m, d = [int(x) for x in hire_date_raw.split("-")]
-                hire_date_val = date(y, m, d)
-            else:
-                hire_date_val = timezone.localdate()
-        except Exception:
-            errors["hire_date"] = "Hire date must be in YYYY-MM-DD format."
-            hire_date_val = timezone.localdate()
-
-        # if any errors, return with errors + form data
-        if errors:
-            return render(request, "signup.html", {"errors": errors, "form": form_data})
-
-        # --- create records ---
-        try:
-            with transaction.atomic():
-                user = Employee.objects.create_user(
-                    username=username,
-                    email=email,
-                    password=password,
-                    phone_number=phone,
-                    first_name=first_name,
-                    last_name=last_name,
-                )
-                user.role = role_key
-                user.save(update_fields=["role"])
-
-                assign_role(user, ROLE_MAP[role_key])
-
-                EmployeeProfile.objects.create(
-                    user=user,
-                    position=position or role_key,
-                    bank_routing_number=bank_routing_number or "000000000",
-                    bank_allowances=bank_allowances,
-                    is_active_employee=is_active_employee,
-                    hire_date=hire_date_val,
-                )
-
-        except ValidationError as ve:
-            messages.error(request, f"Validation error: {ve}")
-            return render(request, "signup.html", {"errors": {"__all__": str(ve)}, "form": form_data})
-        except IntegrityError:
-            messages.error(request, "An account with this username or email already exists.")
-            return render(request, "signup.html", {"errors": {"__all__": "Duplicate user."}, "form": form_data})
-        except Exception as e:
-            messages.error(request, f"Error creating account: {e}")
-            return render(request, "signup.html", {"errors": {"__all__": str(e)}, "form": form_data})
-
-        # success: log in and redirect
-        login(request, user)
-        if role_key == "waiter":
-            return redirect("auth:waiter_menu")
-        if role_key == "host":
-            return redirect("auth:host_menu")
-        return redirect("home")
-
-    # GET
-    return render(request, "signup.html")
 
 # -------------------------------
 # Login / Logout
@@ -206,6 +118,8 @@ def login_view(request):
                 return redirect("auth:waiter_menu")
             if has_permission(user, "view_open_tables"):
                 return redirect("host_view")
+            if has_permission(user, "see_kitchen_orders"):
+                return redirect("auth:kitchen_orders")
             return redirect("home")
 
         messages.error(request, "Invalid Username or password")

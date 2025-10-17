@@ -1,3 +1,3 @@
-from .menuItems import MenuItems
+from .menuItems import MenuItem, MenuItemInventoryUsed
 
-__all__ = ['MenuItems']
+__all__ = ['MenuItem', 'MenuItemInventoryUsed']

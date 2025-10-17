@@ -1,95 +1,88 @@
-from django.shortcuts import render, get_object_or_404
-from django.http import JsonResponse, HttpResponse
-from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
-from django.utils.decorators import method_decorator
-from django.views.generic import View
-from django.contrib import messages
-from django.template.loader import render_to_string
-from django.urls import reverse
-import json
-from .models.tables import Tables
-from .forms.table_form import TableForm
+# views/table_views.py
+from django.views.generic import View, UpdateView, CreateView
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse_lazy
 
-__all__ = [
-    "TableListView",
-    "TableCreateView",
-    "TableUpdateView",
-    "TableDeleteView",
-]
+from tables.models import Tables, TableStatusEnum
+from tables.forms import TableForm
 
-class TableListView(View):
-    """View to list all tables"""
-    
-    def get(self, request):
-        tables = Tables.objects.all().order_by('table_id')
-        return render(request, 'tables/table_list.html', {'tables': tables})
 
-class TableCreateView(View):
-    """View to create a new table via HTMX"""
+class TableCreateView(LoginRequiredMixin, CreateView):
+    """HTMX view to create a new table  """
+    model = Tables
+    form_class = TableForm
+    template_name = 'tables/table_form.html'
     
-    def get(self, request):
-        """Return the table form for adding a new table"""
-        form = TableForm()
-        return render(request, 'tables/table_form.html', {'form': form})
+    def form_valid(self, form):
+        form.save()
+        return HttpResponse(
+            status=204,
+            headers={'HX-Trigger': 'tablesChanged'}
+        )
     
-    def post(self, request):
-        form = TableForm(request.POST)
+    def form_invalid(self, form):
+        return render(self.request, self.template_name, {'form': form})
+
+
+class TableEditFormView(LoginRequiredMixin, UpdateView):
+    """HTMX view to show edit form"""
+    model = Tables
+    form_class = TableForm
+    template_name = 'tables/table_form.html'
+    
+    def form_valid(self, form):
+        form.save()
+        return HttpResponse(
+            status=204,
+            headers={'HX-Trigger': 'tablesChanged'}
+        )
+    
+    def form_invalid(self, form):
+        return render(self.request, self.template_name, {'form': form})
+
+
+class TableDeleteView(LoginRequiredMixin, View):
+    """HTMX view to soft delete a table - ACCEPTS POST"""
+    
+    def post(self, request, pk):
+        """Handle POST request for delete (HTMX sends POST with hx-delete)"""
+        table = get_object_or_404(Tables, pk=pk)
         
-        if form.is_valid():
-            table = form.save()
-            # Return the table row HTML using template
-            return render(request, 'tables/table_row.html', {'table': table})
-        else:
-            # Return form with errors
-            return render(request, 'tables/table_form.html', {'form': form})
-
-class TableUpdateView(View):
-    """View to update a table via HTMX"""
-    
-    def post(self, request, table_id):
-        table = get_object_or_404(Tables, table_id=table_id)
-        form = TableForm(request.POST, instance=table)
+        # Check if table is already deleted
+        if table.is_deleted:
+            return HttpResponse("Table already deleted", status=400)
         
-        if form.is_valid():
-            table = form.save()
-            # Return the updated table row HTML
-            return render(request, 'tables/table_row.html', {'table': table})
-        else:
-            # Return form with errors
-            return render(request, 'tables/table_edit_form.html', {'form': form, 'table': table})
+        # Check if table has active customers
+        if table.status == TableStatusEnum.SEATED:
+            return HttpResponse("Cannot delete a seated table", status=400)
+           
+        # Soft delete
+        table.soft_delete()
+        
+        return HttpResponse(
+            status=204,
+            headers={'HX-Trigger': 'tablesChanged'}
+        )
+    
+    def delete(self, request, pk):
+        """Also accept DELETE method"""
+        return self.post(request, pk)
 
-class TableDeleteView(View):
-    """View to delete a table via HTMX"""
-    
-    def delete(self, request, table_id):
-        table = get_object_or_404(Tables, table_id=table_id)
-        table.delete()
-        # Return empty response to remove the element
-        return HttpResponse('')
 
-class TableEditFormView(View):
-    """View to get the edit form for a table"""
+class TableRestoreView(LoginRequiredMixin, View):
+    """HTMX view to restore a deleted table"""
     
-    def get(self, request, table_id):
-        table = get_object_or_404(Tables, table_id=table_id)
-        return render(request, 'tables/table_edit_form.html', {'table': table})
-
-@require_http_methods(["GET"])
-def get_tables_json(request):
-    """API endpoint to get all tables as JSON"""
-    tables = Tables.objects.all().order_by('table_id')
-    tables_data = []
-    
-    for table in tables:
-        tables_data.append({
-            'id': table.table_id,
-            'seat_count': table.seat_count,
-            'status': table.status,
-            'status_display': table.get_status_display()
-        })
-    
-    return JsonResponse({
-        'success': True,
-        'tables': tables_data
-    })
+    def post(self, request, pk):
+        table = get_object_or_404(Tables, pk=pk)
+        
+        if not table.is_deleted:
+            return HttpResponse("Table is not deleted", status=400)
+        
+        table.restore()
+        
+        return HttpResponse(
+            status=204,
+            headers={'HX-Trigger': 'tablesChanged'}
+        )
