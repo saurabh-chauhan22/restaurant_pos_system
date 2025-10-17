@@ -25,6 +25,8 @@ class Permissions:
     ADD_REMOVE_WORKERS = "add_remove_workers"
     MODIFY_MENU = "modify_menu"
     APPROVE_PRICE_CHANGE = "approve_price_change"
+    VIEW_DASHBOARD = "view_dashboard"
+    CREATE_ACCOUNT = "create_account"
 
     # Owner
     ADD_REMOVE_MANAGERS = "add_remove_managers"
