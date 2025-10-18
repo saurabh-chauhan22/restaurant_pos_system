@@ -72,32 +72,31 @@ class EmployeeSignupView(CreateView):
 
     def form_valid(self, form):
         # Save the Employee object
-        if has_permission(self.request.user,"create_account"):
-            user = form.save(commit=False)
-            user.set_password(form.cleaned_data['password'])
-            user.save()
 
-            # Assign roles to the user using assign_role
-            roles = form.cleaned_data['roles']
-            for role in roles:
-                assign_role(user, role.name)  # Assign the role to the user
+        user = form.save(commit=False)
+        user.set_password(form.cleaned_data['password'])
+        user.save()
 
-            # Create EmployeeProfile
-            EmployeeProfile.objects.create(
-                user=user,
-                bank_routing_number=form.cleaned_data['bank_routing_number'],
-                bank_allowances=form.cleaned_data['bank_allowances'],
-                hire_date=form.cleaned_data['hire_date'],
-            )
+        # Assign roles to the user using assign_role
+        roles = form.cleaned_data['roles']
+        for role in roles:
+            assign_role(user, role.name)  # Assign the role to the user
 
-            # # Log the user in after successful creation
-            # login(self.request, user)
+        # Create EmployeeProfile
+        EmployeeProfile.objects.create(
+            user=user,
+            bank_routing_number=form.cleaned_data['bank_routing_number'],
+            bank_allowances=form.cleaned_data['bank_allowances'],
+            hire_date=form.cleaned_data['hire_date'],
+        )
 
-            # Success: Redirect to the home page
-            messages.success(self.request, "Account created successfully!")
-            return super().form_valid(form)
-        else:
-            return redirect('home')
+        # # Log the user in after successful creation
+        # login(self.request, user)
+
+        # Success: Redirect to the home page
+        messages.success(self.request, "Account created successfully!")
+        return super().form_valid(form)
+
     
     def form_invalid(self, form):
         # In case of form errors, render with errors and form data
