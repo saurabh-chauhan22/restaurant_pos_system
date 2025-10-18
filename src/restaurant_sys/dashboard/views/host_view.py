@@ -5,7 +5,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.db import transaction
 from django.utils.decorators import method_decorator
-from rolepermissions.decorators import has_role_decorator
+from rolepermissions.decorators import has_permission_decorator
 
 from ..forms.host_form import HostForm
 from orders.models.customer import Customer
@@ -17,7 +17,7 @@ __all__ = [
 ]
 
 
-@method_decorator(has_role_decorator("host"), name='dispatch')
+@method_decorator(has_permission_decorator("view_open_tables"), name='dispatch')
 class HostView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     """Host view for seating customers - no post() override needed"""
     model = Customer
