@@ -1,5 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Menu Page - Restaurant Management System{% endblock %}
+
+{% block content %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -58,14 +62,14 @@
     </style>
 </head>
 <body>
-    <!-- Top bar -->
-    <div class="top-bar">
-        <div class="welcome-text">Welcome, {{ request.user.username }}</div>
-        <form method="post" action="{% url 'auth:logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="logout-btn">Logout</button>
-        </form>
-    </div>
+<!--    &lt;!&ndash; Top bar &ndash;&gt;-->
+<!--    <div class="top-bar">-->
+<!--        <div class="welcome-text">Welcome, {{ request.user.username }}</div>-->
+<!--        <form method="post" action="{% url 'auth:logout' %}">-->
+<!--            {% csrf_token %}-->
+<!--            <button type="submit" class="logout-btn">Logout</button>-->
+<!--        </form>-->
+<!--    </div>-->
 
     <h1>Waiter Page</h1>
 
@@ -88,7 +92,9 @@
             <button class="clear" onclick="clearOrder()">Clear Order</button>
         </div>
     </div>
+    {% endblock %}
 
+    {% block extra_js %}
     <script>
     let order = {};
 
@@ -114,5 +120,6 @@
         order = {};
     }
     </script>
+{% endblock %}
 </body>
 </html>

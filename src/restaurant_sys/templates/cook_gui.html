@@ -1,6 +1,9 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
+
+{% block title %}Orders Page - Restaurant Management System{% endblock %}
+
+{% block content %}
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -78,13 +81,13 @@
 <body>
 
     <!-- ✅ Top bar -->
-    <div class="top-bar">
-        <div class="welcome-text">Welcome, {{ request.user.username }}</div>
-        <form method="post" action="{% url 'auth:logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="logout-btn">Logout</button>
-        </form>
-    </div>
+<!--    <div class="top-bar">-->
+<!--        <div class="welcome-text">Welcome, {{ request.user.username }}</div>-->
+<!--        <form method="post" action="{% url 'auth:logout' %}">-->
+<!--            {% csrf_token %}-->
+<!--            <button type="submit" class="logout-btn">Logout</button>-->
+<!--        </form>-->
+<!--    </div>-->
 
     <h1>Cook Page</h1>
 
@@ -103,7 +106,9 @@
 
     <button onclick="addOrder()">Add Order</button>
     <button onclick="bumpOrder()">Bump Order</button>
+    {% endblock %}
 
+    {% block extra_js %}
     <script>
         let currentIndex = 0;
         const gridItems = document.querySelectorAll('.grid-item');
@@ -129,5 +134,6 @@
             }
         }
     </script>
+    {% endblock %}
 </body>
 </html>

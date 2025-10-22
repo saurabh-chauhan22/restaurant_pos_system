@@ -1,24 +1,29 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 
-from django.views.generic import TemplateView
+from django.views.generic import TemplateView, CreateView
 from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
+from rolepermissions.checkers import has_permission
+from django.shortcuts import redirect
 
 __all__ = [
     "HomeView",
 ]
 @method_decorator(login_required, name='dispatch')
-class HomeView(TemplateView):
+class HomeView(CreateView):
     template_name = "dashboard/home.html"
 
-    def get_template_names(self):
-        if self.request.user.groups.filter(name='waiter').exists():
-            return "waiter_gui.html"
-        if self.request.user.groups.filter(name='cook').exists():
-            return "cook_gui.html"
-        if self.request.user.groups.filter(name='host').exists():
-            return "host_gui.html"
-        return "dashboard/home.html"
+    def get(self, request, *args, **kwargs):
+        if has_permission(self.request.user,"view_dashboard"):
+            return render(request,"home.html")
+        if has_permission(self.request.user,"take_order"):
+            return redirect('menu')
+        if has_permission(self.request.user,"mark_table_status"):
+            return redirect('host_view')
+        if has_permission(self.request.user,"see_kitchen_orders"):
+            return redirect('orders')
+        return redirect ('login')
+
 
 
 

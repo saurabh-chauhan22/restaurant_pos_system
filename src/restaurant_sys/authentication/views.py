@@ -10,7 +10,7 @@ from django.db import transaction, IntegrityError
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from rolepermissions.decorators import has_permission_decorator
+from rolepermissions.decorators import has_permission_decorator, has_role_decorator
 from rolepermissions.roles import assign_role
 from rolepermissions.checkers import has_permission
 
@@ -59,7 +59,11 @@ from django.db import transaction
 from .models import Employee, EmployeeProfile
 from .forms import EmployeeSignupForm
 from rolepermissions.roles import assign_role
+from django.utils.decorators import method_decorator
 
+
+@method_decorator(login_required, name='dispatch')
+@method_decorator(has_permission_decorator("create_account"), name='dispatch')
 class EmployeeSignupView(CreateView):
     model = Employee
     form_class = EmployeeSignupForm
@@ -68,6 +72,7 @@ class EmployeeSignupView(CreateView):
 
     def form_valid(self, form):
         # Save the Employee object
+
         user = form.save(commit=False)
         user.set_password(form.cleaned_data['password'])
         user.save()
@@ -91,6 +96,7 @@ class EmployeeSignupView(CreateView):
         # Success: Redirect to the home page
         messages.success(self.request, "Account created successfully!")
         return super().form_valid(form)
+
     
     def form_invalid(self, form):
         # In case of form errors, render with errors and form data
@@ -112,14 +118,6 @@ def login_view(request):
 
         if user is not None:
             login(request, user)
-
-            # Redirect by permission (role-permissions)
-            if has_permission(user, "take_order"):
-                return redirect("auth:waiter_menu")
-            if has_permission(user, "view_open_tables"):
-                return redirect("host_view")
-            if has_permission(user, "see_kitchen_orders"):
-                return redirect("auth:kitchen_orders")
             return redirect("home")
 
         messages.error(request, "Invalid Username or password")
