@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Logs Page</title>
+    <style>
+    body {
+        background-color: #ffffff;
+        color: #000000;
+        font-family: "Consolas", "Courier New", monospace;
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        box-sizing: border-box;
+    }
+
+    .log-container {
+    flex: 1;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    padding: 10px;
+    white-space: pre-wrap;
+    font-size: 14px;
+    }
+
+    /* Simple color coding */
+    .clock-in { background-color: #007bff; }     /* blue */
+    .order { background-color: #28a745; }        /* green */
+    .clock-out { background-color: #ff8c00; }    /* orange */
+    .refund { background-color: #dc3545; }       /* red */
+
+    .button-container {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    </style>
+</head>
+<body>
+    <h1>Manager Page - Logs</h1>
+    <nav>
+        <a href="{% url 'dashboard:manager_staff_view' %}">Staff</a>
+        <a href="{% url 'dashboard:manager_orders_view' %}">Orders</a>
+        <a href="{% url 'dashboard:manager_view' %}">Menu</a>
+        <a href="{% url 'dashboard:manager_logs_view' %}">Logs</a>
+    </nav>
+
+    <div class="log-container">
+        <div class="order">[10/08/2025 | 4:32 PM] - Order #0045 completed by Jane Doe - $43.45</div>
+        <div class="clock-in">[10/08/2025 | 4:25 PM] - John Doe has clocked in</div>
+        <div class="clock-out">[10/08/2025 | 3:58 PM] - Sarah Lopez has clocked out</div>
+        <div class="refund">[10/08/2025 | 1:14 PM] - Refund processed for Order #0039 - $12.00</div>
+        <div class="order">[10/08/2025 | 11:47 AM] - Order #0037 completed by Michael Chen - $27.10</div>
+        <div class="clock-in">[10/08/2025 | 10:02 AM] - Emily Davis has clocked in</div>
+    </div>
+
+    <div class="button-container">
+        <button>Clear Log</button>
+        <button>Export Log</button>
+    </div>
+</body>
+</html>

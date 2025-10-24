@@ -31,7 +31,7 @@
         <header>
             <nav>
                 <ul>
-                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'dashboard:home' %}">Home</a></li>
                     {% if request.user.is_authenticated and request.user|can:'take_order' %}
                     <li><a href="{% url 'menu' %}">Menu</a></li>
                     {% endif %}
@@ -42,7 +42,7 @@
                     <li><a href="{% url 'payments' %}">Payments</a></li>
                     {% endif %}
                     {% if request.user.is_authenticated and request.user|can:'view_open_tables' %}
-                    <li><a href="{% url 'host_view' %}">Host</a></li>
+                    <li><a href="{% url 'dashboard:host_view' %}">Host</a></li>
                     {% endif %}
                     {% if request.user.is_authenticated and request.user|can:'create_account' %}
                     <li><a href="{% url 'auth:signup' %}">Create User</a></li>

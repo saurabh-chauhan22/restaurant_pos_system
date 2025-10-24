@@ -23,7 +23,7 @@ class HostView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     model = Customer
     form_class = HostForm
     template_name = "host_gui.html"
-    success_url = reverse_lazy('host_view')
+    success_url = reverse_lazy('dashboard:host_view')
     
     def get_context_data(self, **kwargs):
         """Provide context data for the template"""

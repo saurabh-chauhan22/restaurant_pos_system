@@ -31,7 +31,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
 
     # Your existing apps
-    path("", include("dashboard.urls")),          # home/dashboard
+    path("", include(("dashboard.urls", "dashboard"), namespace="dashboard")),          # home/dashboard
     path("menu/", include("menu.urls")),          # menu app
     path("orders/", include("orders.urls")),      # orders app
     path("payments/", include("payments.urls")),  # payments app

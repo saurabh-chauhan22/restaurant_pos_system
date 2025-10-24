@@ -19,7 +19,7 @@ class HomeView(CreateView):
         if has_permission(self.request.user,"take_order"):
             return redirect('menu')
         if has_permission(self.request.user,"mark_table_status"):
-            return redirect('host_view')
+            return redirect('dashboard:host_view')
         if has_permission(self.request.user,"see_kitchen_orders"):
             return redirect('orders')
         return redirect ('login')
