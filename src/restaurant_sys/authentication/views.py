@@ -68,7 +68,8 @@ class EmployeeSignupView(CreateView):
     model = Employee
     form_class = EmployeeSignupForm
     template_name = 'signup.html'
-    success_url = reverse_lazy('home')  # Redirect to home after successful signup
+    success_url = reverse_lazy('dashboard:home')  
+    permission_required = 'create_account'
 
     def form_valid(self, form):
         # Save the Employee object
