@@ -16,7 +16,7 @@ class Order(models.Model):
     table = models.ForeignKey('tables.Tables', on_delete=models.SET_NULL, null=True)
     employee = models.ForeignKey(EmployeeProfile, on_delete=models.SET_NULL, null=True)
     status = models.CharField(max_length=20, choices=OrderStatusEnum.choices, default=OrderStatusEnum.ORDER_RECEIVED)
-    created_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
     time_since_order = models.DurationField(null=True, blank=True)
     total_cost = models.DecimalField(max_digits=10, decimal_places=2)
     notes = models.TextField(blank=True, help_text="Special instructions")
