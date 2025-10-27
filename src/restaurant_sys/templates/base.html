@@ -27,7 +27,6 @@
 </head>
 <body>
     <div class="wrapper">
-
         <header>
             <nav>
                 <ul>
@@ -43,6 +42,9 @@
                     {% endif %}
                     {% if request.user.is_authenticated and request.user|can:'view_open_tables' %}
                     <li><a href="{% url 'dashboard:host_view' %}">Host</a></li>
+                    {% endif %}
+                    {% if request.user.is_authenticated and request.user|has_role:'manager' %}
+                    <li><a href="{% url 'dashboard:manager_view' %}">Manager</a></li>
                     {% endif %}
                     {% if request.user.is_authenticated and request.user|can:'create_account' %}
                     <li><a href="{% url 'auth:signup' %}">Create User</a></li>

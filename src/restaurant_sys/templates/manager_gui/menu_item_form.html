@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+    {% if object %}Edit Menu Item{% else %}Add Menu Item{% endif %} - Restaurant Management System
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Manager Navigation Tabs -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Manager Dashboard</a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="{% url 'dashboard:manager_staff_view' %}">Staff</a>
+                <a class="nav-link" href="{% url 'dashboard:manager_orders_view' %}">Orders</a>
+                <a class="nav-link active" href="{% url 'dashboard:manager_view' %}">Menu</a>
+                <a class="nav-link" href="{% url 'dashboard:manager_inventory' %}">Inventory</a>
+                <a class="nav-link" href="{% url 'dashboard:manager_logs_view' %}">Logs</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="row mb-3">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2>{% if object %}Edit Menu Item{% else %}Add Menu Item{% endif %}</h2>
+            <a href="{% url 'dashboard:manager_view' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Menu
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        {% if object %}Edit "{{ object.name }}"{% else %}Menu Item Details{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {% crispy form %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

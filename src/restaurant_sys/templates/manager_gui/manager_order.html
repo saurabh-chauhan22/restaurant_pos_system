@@ -1,94 +1,92 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manager Orders Page</title>
-    <style>
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            margin: 20px;
-            background-color: black;
-            color: white;
-        }
+{% extends "base.html" %}
+{% load static %}
 
-        .grid-table {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            grid-template-rows: repeat(2, 200px);
-            gap: 10px;
-        }
+{% block title %}Orders Management - Restaurant Management System{% endblock %}
 
-        .grid-item {
-            border: 2px solid white;
-            border-radius: 8px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        button {
-            margin-top: 20px;
-            padding: 10px 20px;
-            font-size: 16px;
-            border: none;
-            border-radius: 6px;
-            color: white;
-            background-color: crimson;
-            cursor: pointer;
-        }
-    </style>
-</head>
-<body>
-    <h1>Manager Page - Orders</h1>
-    <nav>
-        <a href="{% url 'dashboard:manager_staff_view' %}">Staff</a>
-        <a href="{% url 'dashboard:manager_orders_view' %}">Orders</a>
-        <a href="{% url 'dashboard:manager_view' %}">Menu</a>
-        <a href="{% url 'dashboard:manager_logs_view' %}">Logs</a>
+{% block content %}
+<div class="container-fluid">
+    <!-- Manager Navigation Tabs -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Manager Dashboard</a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="{% url 'dashboard:manager_staff_view' %}">Staff</a>
+                <a class="nav-link active" href="{% url 'dashboard:manager_orders_view' %}">Orders</a>
+                <a class="nav-link" href="{% url 'dashboard:manager_view' %}">Menu</a>
+                <a class="nav-link" href="{% url 'dashboard:manager_inventory' %}">Inventory</a>
+                <a class="nav-link" href="{% url 'dashboard:manager_logs_view' %}">Logs</a>
+            </div>
+        </div>
     </nav>
 
-    <div class="grid-table">
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
-        <div class="grid-item"grid-item></div>
+    <div class="row mb-3">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2>Orders Management</h2>
+            <div>
+                <button onclick="addOrder()" class="btn btn-success me-2">
+                    <i class="fas fa-plus"></i> Add Order
+                </button>
+                <button onclick="bumpOrder()" class="btn btn-danger">
+                    <i class="fas fa-arrow-up"></i> Bump Order
+                </button>
+            </div>
+        </div>
     </div>
+    
+    <div class="row g-3">
+        <div class="col-12">
+            <div class="row row-cols-1 row-cols-md-5 g-3" id="ordersGrid">
+                <div class="col"><div class="grid-item card border-primary h-100 p-4 text-center d-flex align-items-center justify-content-center" style="min-height: 200px;"></div></div>
+                <div class="col"><div class="grid-item card border-primary h-100 p-4 text-center d-flex align-items-center justify-content-center" style="min-height: 200px;"></div></div>
+                <div class="col"><div class="grid-item card border-primary h-100 p-4 text-center d-flex align-items-center justify-content-center" style="min-height: 200px;"></div></div>
+                <div class="col"><div class="grid-item card border-primary h-100 p-4 text-center d-flex align-items-center justify-content-center" style="min-height: 200px;"></div></div>
+                <div class="col"><div class="grid-item card border-primary h-100 p-4 text-center d-flex align-items-center justify-content-center" style="min-height: 200px;"></div></div>
+                <div class="col"><div class="grid-item card border-primary h-100 p-4 text-center d-flex align-items-center justify-content-center" style="min-height: 200px;"></div></div>
+                <div class="col"><div class="grid-item card border-primary h-100 p-4 text-center d-flex align-items-center justify-content-center" style="min-height: 200px;"></div></div>
+                <div class="col"><div class="grid-item card border-primary h-100 p-4 text-center d-flex align-items-center justify-content-center" style="min-height: 200px;"></div></div>
+                <div class="col"><div class="grid-item card border-primary h-100 p-4 text-center d-flex align-items-center justify-content-center" style="min-height: 200px;"></div></div>
+                <div class="col"><div class="grid-item card border-primary h-100 p-4 text-center d-flex align-items-center justify-content-center" style="min-height: 200px;"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
 
-    <button onclick="addOrder()">Add Order</button>
-    <button onclick="bumpOrder()">Bump Order</button>
+{% block extra_js %}
+<script>
+    let currentIndex = 0;
+    const gridItems = document.querySelectorAll('.grid-item');
 
-    <script>
-        let currentIndex = 0;
-        const gridItems = document.querySelectorAll('.grid-item');
-
-        function addOrder() {
-            if (currentIndex < gridItems.length) {
-                console.log(currentIndex);
-                gridItems[currentIndex].innerText = "Order #" + (currentIndex + 1) + " Order Information";
-                currentIndex++;
-            } else {
-                alert("All slots are full");
-            }
+    function addOrder() {
+        if (currentIndex < gridItems.length) {
+            console.log(currentIndex);
+            gridItems[currentIndex].innerHTML = "<strong>Order #" + (currentIndex + 1) + "</strong><br>Order Information";
+            gridItems[currentIndex].classList.add('bg-light');
+            currentIndex++;
+        } else {
+            alert("All slots are full");
         }
+    }
 
-        function bumpOrder() {
-            if (currentIndex === 0) {
-                alert("No orders to bump");
-            } else {
-                console.log(currentIndex);
-                for (let newIndex = 0; newIndex < currentIndex; newIndex++) {
-                    gridItems[newIndex].innerText = gridItems[newIndex + 1].innerText;
+    function bumpOrder() {
+        if (currentIndex === 0) {
+            alert("No orders to bump");
+        } else {
+            console.log(currentIndex);
+            for (let newIndex = 0; newIndex < currentIndex; newIndex++) {
+                if (newIndex + 1 < gridItems.length) {
+                    gridItems[newIndex].innerHTML = gridItems[newIndex + 1].innerHTML;
+                    if (gridItems[newIndex + 1].classList.contains('bg-light')) {
+                        gridItems[newIndex].classList.add('bg-light');
+                    } else {
+                        gridItems[newIndex].classList.remove('bg-light');
+                    }
                 }
-                currentIndex--;
             }
+            gridItems[currentIndex - 1].innerHTML = "";
+            gridItems[currentIndex - 1].classList.remove('bg-light');
+            currentIndex--;
         }
-    </script>
-</body>
-</html>
+    }
+</script>
+{% endblock %}

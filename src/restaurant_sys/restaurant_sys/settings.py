@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "crispy_bootstrap5",
     "django_bootstrap5",
     'crispy_forms',
+    'django_tables2',
     "dashboard",
     "menu",
     "orders",

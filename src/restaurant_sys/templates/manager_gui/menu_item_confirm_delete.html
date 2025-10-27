@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Delete Menu Item - Restaurant Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Manager Navigation Tabs -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Manager Dashboard</a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="{% url 'dashboard:manager_staff_view' %}">Staff</a>
+                <a class="nav-link" href="{% url 'dashboard:manager_orders_view' %}">Orders</a>
+                <a class="nav-link active" href="{% url 'dashboard:manager_view' %}">Menu</a>
+                <a class="nav-link" href="{% url 'dashboard:manager_inventory' %}">Inventory</a>
+                <a class="nav-link" href="{% url 'dashboard:manager_logs_view' %}">Logs</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="row mb-3">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2>Delete Menu Item</h2>
+            <a href="{% url 'dashboard:manager_view' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Menu
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Confirm Deletion
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-trash fa-3x text-danger mb-3"></i>
+                        <h4>Are you sure you want to delete this menu item?</h4>
+                    </div>
+                    
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title">{{ object.name }}</h6>
+                            <p class="card-text text-muted">{{ object.description|truncatechars:100 }}</p>
+                            <div class="d-flex justify-content-between">
+                                <span class="badge bg-secondary">{{ object.get_category_display }}</span>
+                                <strong>${{ object.price|floatformat:2 }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning mt-3">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Warning:</strong> This action cannot be undone. The menu item will be permanently removed from the system.
+                    </div>
+                    
+                    <form method="post" class="d-flex gap-2 justify-content-center">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Yes, Delete Item
+                        </button>
+                        <a href="{% url 'dashboard:manager_view' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
