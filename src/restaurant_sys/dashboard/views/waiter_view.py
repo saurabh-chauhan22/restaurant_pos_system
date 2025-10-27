@@ -134,7 +134,7 @@ class WaiterView(TemplateView):
             order = get_object_or_404(Order, id=order_id)
             
             if action == 'add_item':
-                menu_item_id = request.POST.get('menu_item_id')
+                menu_item_id = request.POST.get('pk')
                 quantity = int(request.POST.get('quantity', 1))
                 
                 menu_item = get_object_or_404(MenuItem, id=menu_item_id)
