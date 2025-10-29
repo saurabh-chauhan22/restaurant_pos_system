@@ -1,14 +1,15 @@
 from django.urls import reverse_lazy
+from django.db import transaction
 from rolepermissions.decorators import has_permission_decorator
 from django.utils.decorators import method_decorator
 from django.views.generic.edit import CreateView
 from django.contrib.messages.views import SuccessMessageMixin
-from datetime import datetime
 from decimal import Decimal
 from django.utils import timezone
 from django.db.models import Sum, Count, Avg
 
 from .models import Payment
+from .models.payment import OrderPayment
 from .forms.payment_form import PaymentForm
 from orders.models import Customer, Order
 
@@ -28,22 +29,22 @@ class PaymentsView(SuccessMessageMixin, CreateView):
         """Provide context data for the payment template"""
         context = super().get_context_data(**kwargs)
 
-
+        # Get today's date range
         today_start = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
         today_end = timezone.now()
 
-
+        # Get today's payments
         todays_payments = Payment.objects.filter(
             paid_at__range=[today_start, today_end]
         )
 
-
+        # Today's statistics
         context['todays_payment_count'] = todays_payments.count()
         context['todays_revenue'] = todays_payments.aggregate(
             total=Sum('total')
         )['total'] or Decimal('0.00')
 
-
+        # Average transaction
         avg_transaction = todays_payments.aggregate(
             avg=Avg('total')
         )['avg']
@@ -57,13 +58,13 @@ class PaymentsView(SuccessMessageMixin, CreateView):
             'orders'
         ).order_by('-paid_at')[:10]
 
-
+        # Payment method breakdown
         payment_methods = todays_payments.values('method').annotate(
             total=Sum('total'),
             count=Count('id')
         )
 
-
+        # Initialize all methods to 0
         method_stats = {
             'cash': {'total': Decimal('0.00'), 'count': 0},
             'credit_card': {'total': Decimal('0.00'), 'count': 0},
@@ -71,14 +72,14 @@ class PaymentsView(SuccessMessageMixin, CreateView):
             'mobile_payment': {'total': Decimal('0.00'), 'count': 0},
         }
 
-
+        # Update with actual values
         for method in payment_methods:
             method_key = method['method']
             if method_key in method_stats:
                 method_stats[method_key]['total'] = method['total'] or Decimal('0.00')
                 method_stats[method_key]['count'] = method['count']
 
-
+        # Add to context
         context['cash_total'] = method_stats['cash']['total']
         context['cash_count'] = method_stats['cash']['count']
         context['credit_total'] = method_stats['credit_card']['total']
@@ -90,12 +91,30 @@ class PaymentsView(SuccessMessageMixin, CreateView):
 
         return context
 
-    def get_success_message(self, cleaned_data):
+    def form_valid(self, form):
+        """Handle valid form submission with transaction"""
+        with transaction.atomic():
+            # Save the payment
+            response = super().form_valid(form)
 
-        return f'Payment of ${self.object.total} processed successfully for {self.object.customer.customer_name}'
+            # Create OrderPayment links for selected orders
+            orders = form.cleaned_data.get('orders')
+            if orders:
+                for order in orders:
+                    OrderPayment.objects.create(
+                        order=order,
+                        payment=self.object
+                    )
+
+            return response
+
+    def get_success_message(self, cleaned_data):
+        """Customize success message"""
+        orders_count = cleaned_data.get('orders').count() if cleaned_data.get('orders') else 0
+        return f'Payment of ${self.object.total} processed successfully for {self.object.customer.customer_name} ({orders_count} order(s))'
 
     def form_invalid(self, form):
-
+        """Handle invalid form - add error messages"""
         from django.contrib import messages
 
         for field, errors in form.errors.items():

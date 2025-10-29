@@ -43,16 +43,22 @@
                             </small>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Orders:</label>
-                            <div class="orders-selection-container p-3 border rounded bg-light">
-                                <p class="text-muted small mb-2">Select orders to include in this payment:</p>
-                                <div id="ordersCheckboxes">
-                                    <!-- Orders will be dynamically populated here based on customer selection -->
-                                    <p class="text-muted small">Select a customer to view their orders</p>
-                                </div>
-                            </div>
-                        </div>
+                                <div class="mb-3">
+            <label class="form-label">Orders:</label>
+            <div class="orders-selection-container p-3 border rounded bg-light">
+                <p class="text-muted small mb-2">Select orders to include in this payment:</p>
+                <div id="ordersCheckboxes">
+                    {{ form.orders }}
+                </div>
+            </div>
+            {% if form.orders.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.orders.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+</div>
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
@@ -690,27 +696,27 @@
         updateTotal();
 
         // Customer selection change handler (for future AJAX order loading)
+        // Customer selection - submit form to reload with orders
         const customerSelect = document.querySelector('select[name="customer"]');
-        if (customerSelect) {
+        const paymentForm = document.getElementById('paymentForm');
+
+        if (customerSelect && paymentForm) {
             customerSelect.addEventListener('change', function() {
-                const customerId = this.value;
-                const ordersContainer = document.getElementById('ordersCheckboxes');
-
-                if (customerId) {
-                    // Here you would make an AJAX call to fetch orders for the selected customer
-                    // For now, we'll just show a placeholder message
-                    ordersContainer.innerHTML = '<p class="text-muted small">Loading orders for selected customer...</p>';
-
-                    // You can implement AJAX here later:
-                    // fetch(`/api/customers/${customerId}/orders/`)
-                    //     .then(response => response.json())
-                    //     .then(data => {
-                    //         // Populate checkboxes with orders
-                    //     });
-                } else {
-                    ordersContainer.innerHTML = '<p class="text-muted small">Select a customer to view their orders</p>';
+                if (this.value) {
+                    // Submit form to reload with orders for selected customer
+                    // This will trigger a GET request and re-render the form
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('customer', this.value);
+                    window.location.href = url.toString();
                 }
             });
+        }
+
+        // If customer parameter in URL, pre-select it
+        const urlParams = new URLSearchParams(window.location.search);
+        const customerParam = urlParams.get('customer');
+        if (customerParam && customerSelect) {
+            customerSelect.value = customerParam;
         }
 
         // Form validation before submit
