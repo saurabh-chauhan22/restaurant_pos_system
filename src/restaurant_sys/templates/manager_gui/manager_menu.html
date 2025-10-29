@@ -1,39 +1,112 @@
 {% extends "base.html" %}
 {% load static %}
-{% load crispy_forms_tags %}
 {% load render_table from django_tables2 %}
 
-{% block title %}Menu Management - Restaurant Management System{% endblock %}
+{% block title %}Manager — Menu Items{% endblock %}
 
 {% block content %}
 <div class="container-fluid">
-    <!-- Manager Navigation Tabs -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="#">Manager Dashboard</a>
-            <div class="navbar-nav">
-                <a class="nav-link" href="{% url 'dashboard:manager_staff_view' %}">Staff</a>
-                <a class="nav-link" href="{% url 'dashboard:manager_orders_view' %}">Orders</a>
-                <a class="nav-link active" href="{% url 'dashboard:manager_view' %}">Menu</a>
-                <a class="nav-link" href="{% url 'dashboard:manager_inventory' %}">Inventory</a>
-                <a class="nav-link" href="{% url 'dashboard:manager_logs_view' %}">Logs</a>
-            </div>
-        </div>
-    </nav>
 
-    <div class="row mb-3">
-        <div class="col-12 d-flex justify-content-between align-items-center">
-            <h2>Menu Items</h2>
-            <a href="{% url 'dashboard:menu_item_add' %}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Add Menu Item
-            </a>
-        </div>
+  <!-- Manager Navigation Tabs -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">Manager Dashboard</a>
+      <div class="navbar-nav">
+        <a class="nav-link" href="{% url 'dashboard:manager_staff_view' %}">Staff</a>
+        <a class="nav-link" href="{% url 'dashboard:manager_orders_view' %}">Orders</a>
+        <a class="nav-link active" aria-current="page" href="{% url 'dashboard:manager_view' %}">Menu</a>
+        <a class="nav-link" href="{% url 'dashboard:manager_inventory' %}">Inventory</a>
+        <a class="nav-link" href="{% url 'dashboard:manager_logs_view' %}">Logs</a>
+      </div>
     </div>
-    
-    <div class="row">
-        <div class="col">
-            {% render_table table %}
-        </div>
+  </nav>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Menu Items</h2>
+    <a href="{% url 'dashboard:menu_item_add' %}" class="btn btn-primary">
+      <i class="fas fa-plus me-1"></i> Add Menu Item
+    </a>
+  </div>
+
+  <!-- ====== STYLE: only spacing/lines/zebra; no columns are added or removed ====== -->
+  <style>
+    /* Scope all table tweaks to this page only */
+    .menu-table table { 
+      width: 100%;
+      table-layout: fixed;          /* keep headers above their columns */
+      border-collapse: separate; 
+      border-spacing: 0;
+      font-size: .95rem;
+    }
+
+    /* Header underline & spacing */
+    .menu-table thead { border-bottom: 1px solid #d9dee6; }
+    .menu-table thead th {
+      padding: .70rem .1rem;
+      vertical-align: middle;
+      white-space: nowrap;
+      text-align: center;          /* center by default */
+      border: 0 !important;        /* keep header clean */
+      font-weight: 700;
+      font-size: 1rem;               /* increase font size slightly */
+      letter-spacing: 0.3px;         /* optional: improves clarity */
+      color: #212529;                /* clean dark text */
+    }
+    /* Name header should be left-aligned */
+    .menu-table thead th:nth-child(2) { text-align: left; padding-left: 1rem; }
+
+    /* Body cells spacing & alignment */
+    .menu-table tbody td {
+      padding: .55rem .90rem;
+      vertical-align: middle;
+      text-align: center;          /* center by default */
+      border: 0 !important;        /* no inner borders */
+    }
+    /* Name column values left-aligned */
+    .menu-table tbody td:nth-child(2) { text-align: left; padding-left: 1rem; }
+
+    /* Column widths (match your 8 columns) */
+    .menu-table th:nth-child(1), .menu-table td:nth-child(1) { width: 6%; }   /* Sr.No. */
+    .menu-table th:nth-child(2), .menu-table td:nth-child(2) { width: 15%; }  /* Name   */
+    .menu-table th:nth-child(3), .menu-table td:nth-child(3) { width: 6%; }  /* Category */
+    .menu-table th:nth-child(4), .menu-table td:nth-child(4) { width: 9%; }  /* Price */
+    .menu-table th:nth-child(5), .menu-table td:nth-child(5) { width: 13%; }  /* Available count */
+    .menu-table th:nth-child(6), .menu-table td:nth-child(6) { width: 11%; }  /* Tags */
+    .menu-table th:nth-child(7), .menu-table td:nth-child(7) { width: 10%; }  /* Is available */
+    .menu-table th:nth-child(8), .menu-table td:nth-child(8) { width: 10%; }  /* Actions */
+
+    /* Zebra striping + row separator line */
+    .menu-table tbody tr:nth-child(odd)  { background: #fafbfc !important; }
+    .menu-table tbody tr:nth-child(even) { background: #ffffff !important; }
+    .menu-table tbody tr { box-shadow: inset 0 -1px 0 #eef1f6; } /* line after each row */
+
+    /* Hover */
+    .menu-table.table-hover tbody tr:hover { background: #f1f4f9 !important; }
+
+    /* Compact icon buttons in Actions */
+    .menu-table .btn { padding: .28rem .45rem; line-height: 1; border-radius: .5rem; }
+
+    /* Keep badge sizes tidy (V/GF/Spicy, Category badge, etc.) */
+    .menu-table .badge { font-size: .75rem; padding: .35rem .6rem; border-radius: .55rem; }
+  </style>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <!-- scope the table with a wrapper class so our CSS only affects this table -->
+      <div class="menu-table table-hover">
+        {% render_table table %}
+      </div>
     </div>
+  </div>
+
 </div>
 {% endblock %}

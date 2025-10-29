@@ -1038,3 +1038,61 @@ body {
         font-size: 1.5rem;
     }
 }
+/* ========= Django Tables: fixed layout & column widths ========= */
+
+/* Ensure headers align with cells regardless of content */
+.table-fixed { table-layout: fixed; }
+
+/* Keep vertical alignment consistent */
+.table-fixed th,
+.table-fixed td {
+  vertical-align: middle;
+}
+
+/* Explicit widths for each column (match column order) */
+.table-fixed thead th:nth-child(1),
+.table-fixed tbody td:nth-child(1)  { /* Sr.No. */
+  width: 70px; text-align: center;
+}
+
+.table-fixed thead th:nth-child(2),
+.table-fixed tbody td:nth-child(2)  { /* Name */
+  width: 240px;
+}
+
+.table-fixed thead th:nth-child(3),
+.table-fixed tbody td:nth-child(3)  { /* Category */
+  width: 180px;
+}
+
+.table-fixed thead th:nth-child(4),
+.table-fixed tbody td:nth-child(4)  { /* Price */
+  width: 100px; text-align: right;
+}
+
+.table-fixed thead th:nth-child(5),
+.table-fixed tbody td:nth-child(5)  { /* Available count */
+  width: 140px; text-align: center;
+}
+
+.table-fixed thead th:nth-child(6),
+.table-fixed tbody td:nth-child(6)  { /* Tags */
+  width: 160px; white-space: nowrap;
+}
+
+.table-fixed thead th:nth-child(7),
+.table-fixed tbody td:nth-child(7)  { /* Is available */
+  width: 130px; text-align: center;
+}
+
+.table-fixed thead th:nth-child(8),
+.table-fixed tbody td:nth-child(8)  { /* Actions */
+  width: 120px; text-align: center; white-space: nowrap;
+}
+
+/* Keep badges/buttons inline on one row */
+.table-fixed td .badge { display: inline-block; }
+.table-fixed td a.btn  { margin-right: .25rem; }
+
+/* Optional: allow horizontal scroll on narrow screens */
+.table-responsive { overflow-x: auto; }
