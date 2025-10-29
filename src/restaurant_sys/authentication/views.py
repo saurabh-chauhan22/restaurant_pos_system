@@ -91,11 +91,6 @@ class EmployeeSignupView(CreateView):
             hire_date=form.cleaned_data['hire_date'],
         )
 
-        # # Log the user in after successful creation
-        # login(self.request, user)
-
-        # Success: Redirect to the home page
-        messages.success(self.request, "Account created successfully!")
         return super().form_valid(form)
 
     
