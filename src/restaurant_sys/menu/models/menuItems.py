@@ -14,14 +14,6 @@ class MenuItem(models.Model):
         ('salads', 'Salads'),
     ]
     
-    COOKING_PREFERENCE_CHOICES = [
-        ('none', 'Not Applicable'),
-        ('rare', 'Rare'),
-        ('medium_rare', 'Medium Rare'),
-        ('medium', 'Medium'),
-        ('medium_well', 'Medium Well'),
-        ('well_done', 'Well Done'),
-    ]
     
     name = models.CharField(max_length=100)
     description = models.TextField()

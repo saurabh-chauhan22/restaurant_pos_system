@@ -12,7 +12,6 @@ class OrderStatusEnum(models.TextChoices):
 
 class Order(models.Model):
     number = models.CharField(max_length=4)
-    order = models.ForeignKey("orders.OrderItem", on_delete=models.CASCADE, related_name='items')
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE)
     table = models.ForeignKey('tables.Tables', on_delete=models.SET_NULL, null=True)
     employee = models.ForeignKey(EmployeeProfile, on_delete=models.SET_NULL, null=True)
@@ -32,6 +31,7 @@ class Order(models.Model):
         return sum(item.get_total_price() for item in self.items.all())
 class OrderItem(models.Model):
     
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
     menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE)
     quantity = models.PositiveIntegerField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
