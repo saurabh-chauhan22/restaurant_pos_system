@@ -58,11 +58,13 @@ class MenuItemTable(TableBase):
     def render_tags(self, record):
         tags = []
         if record.is_vegetarian:
-            tags.append('<span class="badge badge-success">V</span>')
+            tags.append('<span class="badge bg-success">V</span>')
         if record.is_gluten_free:
-            tags.append('<span class="badge badge-info">GF</span>')
+            tags.append('<span class="badge bg-info">GF</span>')
         if record.is_spicy:
-            tags.append('<span class="badge badge-danger">Spicy</span>')
+            tags.append('<span class="badge bg-danger">Spicy</span>')
+        if record.allows_cooking_preference:
+            tags.append('<span class="badge bg-warning text-dark">Cook to Order</span>')
         return format_html(' '.join(tags)) if tags else '—'
     
     def render_is_available(self, record):

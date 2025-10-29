@@ -6,14 +6,13 @@ from .base_table import TableBase
 class InventoryTable(TableBase):
     """Table for displaying inventory items"""
     
-    menu_item = tables.Column(verbose_name='Menu Item')
     ingredient_name = tables.Column(verbose_name='Ingredient')
-    quantity_needed = tables.Column(
-        verbose_name='Qty Needed',
-        attrs={'th': {'class': 'text-center'}, 'td': {'class': 'text-center'}}
-    )
     current_stock = tables.Column(
         verbose_name='Current Stock',
+        attrs={'th': {'class': 'text-center'}, 'td': {'class': 'text-center'}}
+    )
+    minimum_stock = tables.Column(
+        verbose_name='Min Stock',
         attrs={'th': {'class': 'text-center'}, 'td': {'class': 'text-center'}}
     )
     unit = tables.Column(verbose_name='Unit')
@@ -22,10 +21,16 @@ class InventoryTable(TableBase):
         attrs={'th': {'class': 'text-end'}, 'td': {'class': 'text-end'}}
     )
     supplier = tables.Column(verbose_name='Supplier')
+    used_in = tables.Column(
+        empty_values=(), 
+        orderable=False, 
+        verbose_name='Used In Menu Items',
+        attrs={'th': {'class': 'text-center'}, 'td': {'class': 'text-center'}}
+    )
     low_stock = tables.Column(
         empty_values=(), 
         orderable=False, 
-        verbose_name='Low Stock',
+        verbose_name='Status',
         attrs={'th': {'class': 'text-center'}, 'td': {'class': 'text-center'}}
     )
     tags = tables.Column(empty_values=(), orderable=False, verbose_name='Tags')
@@ -39,18 +44,30 @@ class InventoryTable(TableBase):
     
     class Meta(TableBase.Meta):
         model = Inventory
-        sequence = ('row_number', 'menu_item', 'ingredient_name', 'quantity_needed', 'current_stock', 
-                 'unit', 'cost_per_unit', 'supplier', 'low_stock', 'tags', 'actions')
+        sequence = ('row_number', 'ingredient_name', 'current_stock', 'minimum_stock',
+                 'unit', 'cost_per_unit', 'supplier', 'used_in', 'low_stock', 'tags', 'actions')
    
+    def render_used_in(self, record):
+        """Show count of menu items using this ingredient"""
+        count = record.menu_item_usages.count()
+        if count > 0:
+            return format_html('<span class="badge bg-info">{} items</span>', count)
+        return format_html('<span class="text-muted">Not used</span>')
+    
+    def render_low_stock(self, record):
+        """Show stock status"""
+        if record.is_low_stock:
+            return format_html('<span class="badge bg-danger">Low Stock</span>')
+        return format_html('<span class="badge bg-success">OK</span>')
     
     def render_tags(self, record):
         tags = []
         if record.is_vegetarian:
-            tags.append('<span class="badge" >Veg</span>')
+            tags.append('<span class="badge bg-success">Veg</span>')
         if record.is_vegan:
-            tags.append('<span class="badge" >Vegan</span>')
+            tags.append('<span class="badge bg-primary">Vegan</span>')
         if record.is_gluten_free:
-            tags.append('<span class="badge" >GF</span>')
+            tags.append('<span class="badge bg-info">GF</span>')
         return format_html(' '.join(tags)) if tags else '—'
     
     def render_actions(self, record):

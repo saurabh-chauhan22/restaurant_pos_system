@@ -9,24 +9,14 @@ class InventoryForm(forms.ModelForm):
     class Meta:
         model = Inventory
         fields = [
-            'menu_item', 'ingredient_name', 'quantity_needed', 'unit', 
-            'current_stock', 'minimum_stock', 'cost_per_unit', 'supplier', 
-            'supplier_contact', 'allergens', 'is_vegetarian', 'is_vegan', 'is_gluten_free'
+            'ingredient_name', 'unit', 'current_stock', 'minimum_stock', 
+            'cost_per_unit', 'supplier', 'supplier_contact', 'allergens', 
+            'is_vegetarian', 'is_vegan', 'is_gluten_free'
         ]
         widgets = {
-            'menu_item': forms.Select(attrs={
-                'class': 'form-control',
-                'required': True
-            }),
             'ingredient_name': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Enter ingredient name'
-            }),
-            'quantity_needed': forms.NumberInput(attrs={
-                'class': 'form-control',
-                'step': '0.001',
-                'min': '0',
-                'placeholder': '0.000'
             }),
             'unit': forms.Select(attrs={
                 'class': 'form-control'
@@ -75,17 +65,13 @@ class InventoryForm(forms.ModelForm):
         self.helper.form_method = 'post'
         self.helper.layout = Layout(
             Row(
-                Column('menu_item', css_class='form-group col-md-6 mb-3'),
                 Column('ingredient_name', css_class='form-group col-md-6 mb-3'),
+                Column('unit', css_class='form-group col-md-6 mb-3'),
             ),
             Row(
-                Column('quantity_needed', css_class='form-group col-md-4 mb-3'),
-                Column('unit', css_class='form-group col-md-4 mb-3'),
+                Column('current_stock', css_class='form-group col-md-4 mb-3'),
+                Column('minimum_stock', css_class='form-group col-md-4 mb-3'),
                 Column('cost_per_unit', css_class='form-group col-md-4 mb-3'),
-            ),
-            Row(
-                Column('current_stock', css_class='form-group col-md-6 mb-3'),
-                Column('minimum_stock', css_class='form-group col-md-6 mb-3'),
             ),
             Row(
                 Column('supplier', css_class='form-group col-md-6 mb-3'),

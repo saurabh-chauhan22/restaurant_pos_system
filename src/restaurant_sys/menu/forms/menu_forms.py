@@ -9,7 +9,7 @@ class MenuItemForm(forms.ModelForm):
         fields = [
             'name', 'description', 'price', 'category', 'available_count', 
             'order_quantity', 'is_available', 'is_bestseller', 'is_vegetarian', 
-            'is_gluten_free', 'is_spicy', 'weight', 'image'
+            'is_gluten_free', 'is_spicy', 'allows_cooking_preference', 'weight', 'image'
         ]
         widgets = {
             'name': forms.TextInput(attrs={
@@ -53,7 +53,7 @@ class MenuItemForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         
-        for field_name in ['is_available', 'is_bestseller', 'is_vegetarian', 'is_gluten_free', 'is_spicy']:
+        for field_name in ['is_available', 'is_bestseller', 'is_vegetarian', 'is_gluten_free', 'is_spicy', 'allows_cooking_preference']:
             self.fields[field_name].widget.attrs.update({'class': 'form-check-input'})
         
         self.helper = FormHelper()
@@ -81,6 +81,7 @@ class MenuItemForm(forms.ModelForm):
                     Column('is_vegetarian'),
                     Column('is_gluten_free'),
                     Column('is_spicy'),
+                    Column('allows_cooking_preference'),
                 ),
             ),
             Submit('submit', 'Save Menu Item', css_class='btn btn-primary')

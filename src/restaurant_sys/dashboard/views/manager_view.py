@@ -93,8 +93,8 @@ class ManagerInventoryView(SingleTableView):
     paginate_by = 10
 
     def get_queryset(self):
-        queryset = Inventory.objects.select_related('menu_item').all()
-        return queryset.order_by('menu_item__name', 'ingredient_name')
+        queryset = Inventory.objects.all()
+        return queryset.order_by('ingredient_name')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
