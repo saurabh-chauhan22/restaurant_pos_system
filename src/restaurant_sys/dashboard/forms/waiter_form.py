@@ -2,6 +2,7 @@ from django import forms
 from django.forms import formset_factory, ModelForm
 from menu.models import MenuItem
 from orders.models import Order, OrderItem, Customer
+from orders.constants import CookingPreferenceChoices
 from tables.models import Tables
 
 
@@ -82,6 +83,7 @@ class OrderForm(ModelForm):
 
 class OrderItemForm(ModelForm):
     """Form for adding menu items to an order"""
+    
     menu_item = forms.ModelChoiceField(
         queryset=MenuItem.objects.filter(available_count__gt=0),
         empty_label="Select a menu item",
@@ -102,10 +104,19 @@ class OrderItemForm(ModelForm):
         }),
         label="Quantity"
     )
+    cooking_preference = forms.ChoiceField(
+        choices=CookingPreferenceChoices.choices,
+        initial=CookingPreferenceChoices.NONE,
+        widget=forms.Select(attrs={
+            'class': 'form-control cooking-preference-select',
+        }),
+        label="Cooking Preference",
+        required=False
+    )
     
     class Meta:
         model = OrderItem
-        fields = ['menu_item', 'quantity', 'special_instructions']
+        fields = ['menu_item', 'quantity', 'cooking_preference', 'special_instructions']
         widgets = {
             'special_instructions': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -137,6 +148,7 @@ class WaiterOrderFormSet(forms.BaseFormSet):
         for form in self.forms:
             if form.cleaned_data and not form.cleaned_data.get('DELETE', False):
                 menu_item = form.cleaned_data.get('menu_item')
+                breakpoint()
                 quantity = form.cleaned_data.get('quantity', 0)
                 
                 if menu_item and quantity:

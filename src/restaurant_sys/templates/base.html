@@ -31,8 +31,8 @@
             <nav>
                 <ul>
                     <li><a href="{% url 'dashboard:home' %}">Home</a></li>
-                    {% if request.user.is_authenticated and request.user|can:'take_order' %}
-                    <li><a href="{% url 'menu' %}">Menu</a></li>
+                    {% if request.user.is_authenticated and request.user|has_role:'waiter' %}
+                    <li><a href="{% url 'dashboard:waiter_view' %}">Menu</a></li>
                     {% endif %}
                     {% if request.user.is_authenticated and request.user|can:'see_kitchen_orders' %}
                     <li><a href="{% url 'orders' %}">Orders</a></li>

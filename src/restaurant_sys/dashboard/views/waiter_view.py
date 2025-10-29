@@ -1,17 +1,17 @@
 from django.views.generic import TemplateView
 from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import redirect, get_object_or_404
 from django.contrib import messages
 from django.utils import timezone
 from django.db import transaction
 
 from ..forms.waiter_form import (
-    OrderForm, OrderItemForm, OrderItemFormSet
+    OrderForm, OrderItemFormSet
 )
 from orders.models import Order, OrderItem, Customer
+from orders.constants import CookingPreferenceChoices
 from menu.models import MenuItem
-from tables.models import Tables
 from authentication.models import EmployeeProfile
 
 
@@ -28,8 +28,20 @@ class WaiterView(TemplateView):
         # Initialize formset with exactly one form
         context['order_item_formset'] = OrderItemFormSet(initial=[{}])
         
-        # Get menu items for form dropdowns
-        context['menu_items'] = MenuItem.objects.filter(available_count__gt=0)
+        # Get menu items for form dropdowns with cooking preference info
+        menu_items = MenuItem.objects.filter(available_count__gt=0)
+        context['menu_items'] = menu_items
+        
+        # Create menu items data for JavaScript
+        context['menu_items_data'] = [
+            {
+                'id': item.id,
+                'name': item.name,
+                'allows_cooking_preference': item.allows_cooking_preference,
+                'price': float(item.price)
+            }
+            for item in menu_items
+        ]
         
         # Get customers with their table information for JavaScript
         customers_with_tables = Customer.objects.filter(
@@ -86,6 +98,7 @@ class WaiterView(TemplateView):
                         if form.cleaned_data and not form.cleaned_data.get('DELETE', False):
                             menu_item = form.cleaned_data['menu_item']
                             quantity = form.cleaned_data['quantity']
+                            cooking_preference = form.cleaned_data.get('cooking_preference', CookingPreferenceChoices.NONE)
                             special_instructions = form.cleaned_data.get('special_instructions', '')
                             
                             # Create order item
@@ -95,6 +108,7 @@ class WaiterView(TemplateView):
                                 quantity=quantity,
                                 price=menu_item.price,
                                 total_price=menu_item.price * quantity,
+                                cooking_preference=cooking_preference,
                                 special_instructions=special_instructions
                             )
                             

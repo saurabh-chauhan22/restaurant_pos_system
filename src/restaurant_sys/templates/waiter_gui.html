@@ -198,7 +198,20 @@
                 {{ order_item_formset.management_form }}
                 {% for form in order_item_formset %}
                     <div class="order-item-form">
-                        {{ form|crispy }}
+                        <div class="row">
+                            <div class="col-md-3">
+                                {{ form.menu_item|as_crispy_field }}
+                            </div>
+                            <div class="col-md-2">
+                                {{ form.quantity|as_crispy_field }}
+                            </div>
+                            <div class="col-md-3">
+                                {{ form.cooking_preference|as_crispy_field }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.special_instructions|as_crispy_field }}
+                            </div>
+                        </div>
                     </div>
                 {% endfor %}
                 <button type="button" class="btn btn-secondary" onclick="addOrderItem()">
@@ -223,6 +236,9 @@
 <script>
 // Customer and table data from Django
 const customersData = {{ customers_data|safe }};
+const menuItemsData = {{ menu_items_data|safe }};
+
+// Cooking preference dropdown is now always visible - no toggle function needed
 
 function updateTableFromCustomer(customerSelect) {
     const tableSelect = document.querySelector('select[name="table"]');
@@ -253,20 +269,31 @@ function addOrderItem() {
     newForm.className = 'order-item-form';
     newForm.innerHTML = `
         <div class="row">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label for="id_form-${formCount}-menu_item" class="form-label">Menu Item</label>
-                <select name="form-${formCount}-menu_item" id="id_form-${formCount}-menu_item" class="form-control">
+                <select name="form-${formCount}-menu_item" id="id_form-${formCount}-menu_item" class="form-control menu-item-select">
                     <option value="">Select a menu item</option>
                     {% for menu_item in menu_items %}
-                        <option value="{{ menu_item.id }}">{{ menu_item.name }} - ${{ menu_item.price }}</option>
+                        <option value="{{ menu_item.id }}" data-allows-cooking="{{ menu_item.allows_cooking_preference|yesno:'true,false' }}">{{ menu_item.name }} - ${{ menu_item.price }}</option>
                     {% endfor %}
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label for="id_form-${formCount}-quantity" class="form-label">Quantity</label>
                 <input type="number" name="form-${formCount}-quantity" id="id_form-${formCount}-quantity" class="form-control" min="1" max="10" value="1">
             </div>
-            <div class="col-md-5">
+            <div class="col-md-3">
+                <label for="id_form-${formCount}-cooking_preference" class="form-label">Cooking Preference</label>
+                <select name="form-${formCount}-cooking_preference" id="id_form-${formCount}-cooking_preference" class="form-control cooking-preference-select">
+                    <option value="none">Not Applicable</option>
+                    <option value="rare">Rare</option>
+                    <option value="medium_rare">Medium Rare</option>
+                    <option value="medium">Medium</option>
+                    <option value="medium_well">Medium Well</option>
+                    <option value="well_done">Well Done</option>
+                </select>
+            </div>
+            <div class="col-md-4">
                 <label for="id_form-${formCount}-special_instructions" class="form-label">Special Instructions</label>
                 <input type="text" name="form-${formCount}-special_instructions" id="id_form-${formCount}-special_instructions" class="form-control" placeholder="Special instructions">
             </div>
@@ -290,6 +317,7 @@ function clearNewOrder() {
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
+    // Cooking preference dropdowns are now always visible
     // Set up the customer select change handler
     const customerSelect = document.querySelector('select[name="customer"]');
     if (customerSelect) {
