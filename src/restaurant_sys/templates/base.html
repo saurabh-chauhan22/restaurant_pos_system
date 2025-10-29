@@ -43,6 +43,9 @@
                     {% if request.user.is_authenticated and request.user|can:'view_open_tables' %}
                     <li><a href="{% url 'dashboard:host_view' %}">Host</a></li>
                     {% endif %}
+                    {% if request.user.is_authenticated and request.user|has_role:'waiter' %}
+                    <li><a href="{% url 'dashboard:waiter_view' %}">Waiter</a></li>
+                    {% endif %}
                     {% if request.user.is_authenticated and request.user|has_role:'manager' %}
                     <li><a href="{% url 'dashboard:manager_view' %}">Manager</a></li>
                     {% endif %}
