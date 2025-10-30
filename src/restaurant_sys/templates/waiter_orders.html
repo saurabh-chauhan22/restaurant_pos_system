@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Waiter View Orders Page - Restaurant Management System{% endblock %}
+
+{% block content %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waiter View Orders Menu</title>
+    <style>
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 20px;
+            background-color: black;
+            color: white;
+        }
+
+        .grid-table {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(2, 200px);
+            gap: 10px;
+        }
+
+        .grid-item {
+            border: 2px solid white;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #1a1a1a;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            background-color: crimson;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: darkred;
+        }
+    </style>
+</head>
+<body>
+    <h1>Waiter View Orders</h1>
+
+    <div class="grid-table">
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+        <div class="grid-item"></div>
+    </div>
+
+    <button onclick="serveOrder()">Serve Order</button>
+
+    <script>
+        let currentIndex = 0;
+        const gridItems = document.querySelectorAll('.grid-item');
+
+        function serveOrder() {
+            if (currentIndex === 0) {
+                alert("No orders to bump");
+            } else {
+                for (let newIndex = 0; newIndex < currentIndex - 1; newIndex++) {
+                    gridItems[newIndex].innerText = gridItems[newIndex + 1].innerText;
+                }
+                gridItems[currentIndex - 1].innerText = "";
+                currentIndex--;
+            }
+        }
+    </script>
+</body>
