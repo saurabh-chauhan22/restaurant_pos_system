@@ -1,32 +1,41 @@
-import django_tables2 as tables
 import itertools
+import django_tables2 as tables
 
-__all__ = ['TableBase']
+__all__ = ["TableBase"]
 
 class TableBase(tables.Table):
-    '''
-    Base django table to render common columns like index and give pagination
-    and set index column width by default
-    NOTE: Explicitly add table id in derived class in attrs dict
-    '''
+    """
+    Base table:
+      - Row number column (Sr.No.) that continues across pages
+      - Bootstrap-5 compact + borderless look via custom template
+    """
     row_number = tables.Column(
         verbose_name="Sr.No.",
-        attrs={'th': {'class': 'text-center'}, 'td': {'class': 'text-center'}},
         empty_values=(),
-        orderable=False
+        orderable=False,
+        attrs={"th": {"class": "text-center"},
+               "td": {"class": "text-center fw-500"}}
     )
+
     pagination_class = tables.paginators.LazyPaginator
 
     class Meta:
-        template_name = "django_tables2/bootstrap4.html"
-        attrs = {'class': 'table table-bordered table-hover w-100'}
-        fields = ("row_number",)
-        sequence = ('row_number',)
+        # Use our custom Bootstrap 5 template in /templates/manager_gui/
+        template_name = "manager_gui/bootstrap5_fixed.html"
+        # Default table classes (can be augmented in the template)
+        attrs = {
+            "class": "mgr-table"
+        }
+        # the derived tables will choose their own sequence
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._row_number = 0
-    
-    def render_row_number(self):
-        self.row_number = getattr(self, 'row_number', itertools.count(+1))
-        return next(self.row_number)
+    # --- Row number that continues across pages ---
+    def before_render(self, request):
+        self._row_start = 0
+        page = getattr(self, "page", None)
+        if page is not None:
+            # start_index() is 1-based
+            self._row_start = page.start_index() - 1
+        self._row_counter = itertools.count(self._row_start + 1)
+
+    def render_row_number(self, record):
+        return next(self._row_counter)

@@ -1,0 +1,205 @@
+{% load django_tables2 %}
+
+<style>
+  /* Inventory-only look & spacing */
+  .inv-table            { font-size:.95rem; table-layout:fixed; width:100%; }
+  .inv-table thead th   {
+    vertical-align:middle; white-space:nowrap; text-align:center;
+    padding:.70rem .70rem; border:0 !important; font-weight:700; font-size:1rem;
+    letter-spacing:.3px; color:#212529;
+  }
+  .inv-table thead th.text-start { text-align:left; padding-left:1rem; }
+
+  .inv-table tbody td   { vertical-align:middle; padding:.60rem .70rem; border:0 !important; text-align:center; }
+  .inv-table tbody td.text-start { text-align:left; padding-left:1rem; }
+
+  /* Zebra + row divider */
+  .inv-table tbody tr:nth-of-type(odd)  { background:#fafbfc; }
+  .inv-table tbody tr:nth-of-type(even) { background:#ffffff; }
+  .inv-table tbody tr { box-shadow: inset 0 -1px 0 #eef1f6; }
+
+  /* Hover */
+  .inv-table.table-hover tbody tr:hover { background:#f1f4f9; }
+
+  /* Actions col + compact icon buttons */
+  th.actions-col, td.actions-col { width:120px; text-align:center; }
+  .btn.btn-icon-sm { padding:.28rem .45rem; line-height:1; border-radius:.5rem; }
+
+  /* Badges */
+  .badge { font-size:.75rem; padding:.35rem .6rem; border-radius:.55rem; }
+
+  /* Sort toggles */
+  .sort-link { color:#0d6efd; text-decoration:none; }
+  .sort-link:hover { text-decoration:underline; }
+  .sort-indicator { font-size:.75rem; margin-left:.20rem; vertical-align:middle; color:#0d6efd; }
+
+  /* Row value nudges for Inventory (td only) */
+/* Column order:
+   1 Sr.No., 2 Ingredient, 3 Current Stock, 4 Min Stock, 5 Unit,
+   6 Cost/Unit, 7 Supplier, 8 Used In Menu Items, 9 Status, 10 Tags,
+   11 Actions, 12 ID, 13 Supplier contact, 14 Allergens,
+   15 Is vegetarian, 16 Is vegan, 17 Is gluten free,
+   18 Created at, 19 Updated at, 20 Last restocked
+*/
+
+/* Ingredient (left aligned already) — you can add a touch more left padding */
+.inv-table tbody td:nth-child(2) { padding-left: 4.0rem; }
+
+/* Current Stock: nudge right a bit so it sits nicely under the header */
+.inv-table tbody td:nth-child(3) { padding-left: 3.5rem; }
+
+/* Min Stock: nudge right (this helps separate it from Current Stock) */
+.inv-table tbody td:nth-child(4) { padding-left: 3.5rem; }
+
+/* Unit */
+.inv-table tbody td:nth-child(5) { padding-left: 1.5rem; }
+
+/* Cost/Unit */
+.inv-table tbody td:nth-child(6) { padding-left: 0.20rem; }
+
+/* Supplier */
+.inv-table tbody td:nth-child(7) { padding-left: 2.20rem; }
+
+/* Used In Menu Items */
+.inv-table tbody td:nth-child(8) { padding-left: 0rem; }
+
+/* Status */
+.inv-table tbody td:nth-child(9) { padding-left: 0rem; }
+
+/* Tags */
+.inv-table tbody td:nth-child(10) { padding-left: 0rem; }
+
+/* Actions */
+.inv-table tbody td:nth-child(11) { padding-left: 0rem; }
+
+/* ID */
+.inv-table tbody td:nth-child(12) { padding-left: 1.10rem; }
+
+/* Supplier contact */
+.inv-table tbody td:nth-child(13) { padding-left: 5rem; }
+
+/* Allergens */
+.inv-table tbody td:nth-child(14) { padding-left: 6rem; }
+
+/* Is vegetarian */
+.inv-table tbody td:nth-child(15) { padding-left: 2.0rem; }
+
+/* Is vegan */
+.inv-table tbody td:nth-child(16) { padding-left: 3.10rem; }
+
+/* Is gluten free */
+.inv-table tbody td:nth-child(17) { padding-left: 2.50rem; }
+
+/* Created at */
+.inv-table tbody td:nth-child(18) { padding-left: 3.00rem; }
+
+/* Updated at */
+.inv-table tbody td:nth-child(19) { padding-left: 0.750rem; }
+
+/* Last restocked */
+.inv-table tbody td:nth-child(20) { padding-left: 7.10rem; }
+
+</style>
+
+<div class="table-responsive">
+  <table
+    class="table table-borderless table-hover align-middle inv-table{% if table.attrs.class %} {{ table.attrs.class }}{% endif %}"
+    {% for attr, val in table.attrs.items %}{% if attr != 'class' %} {{ attr }}="{{ val }}"{% endif %}{% endfor %}
+  >
+    {# ------ Column widths (adjust to push/pull space) ------ #}
+    <colgroup>
+      <col style="width: 5%">   {#  1 Sr.No.             #}
+      <col style="width: 16%">  {#  2 Ingredient         #}
+      <col style="width: 8%">   {#  3 Current Stock      #}
+      <col style="width: 8%">   {#  4 Min Stock          #}
+      <col style="width: 7%">   {#  5 Unit               #}
+      <col style="width: 8%">   {#  6 Cost/Unit          #}
+      <col style="width: 13%">  {#  7 Supplier           #}
+      <col style="width: 10%">  {#  8 Used In Menu Items #}
+      <col style="width: 6%">   {#  9 Status             #}
+      <col style="width: 7%">   {# 10 Tags               #}
+      <col style="width: 8%">   {# 11 Actions            #}
+      <col style="width: 6%">   {# 12 ID                 #}
+      <col style="width: 12%">  {# 13 Supplier contact   #}
+      <col style="width: 10%">  {# 14 Allergens          #}
+      <col style="width: 9%">   {# 15 Is vegetarian      #}
+      <col style="width: 8%">   {# 16 Is vegan           #}
+      <col style="width: 11%">  {# 17 Is gluten free     #}
+      <col style="width: 12%">  {# 18 Created at         #}
+      <col style="width: 12%">  {# 19 Updated at         #}
+      <col style="width: 12%">  {# 20 Last restocked     #}
+    </colgroup>
+
+    <thead>
+      <tr>
+        {% for column in table.columns %}
+          <th
+            class="
+              {% if column.column.name in 'ingredient_name supplier' %}text-start{% endif %}
+              {% if column.column.verbose_name == 'Actions' %}actions-col{% endif %}
+              {{ column.attrs.th.class|default:'' }}
+            "
+          >
+            {% if column.orderable %}
+              <a class="sort-link" href="{% querystring table.prefixed_order_by_field=column.order_by_alias.next %}">
+                {{ column.header }}
+                {% if column.is_ordered %}
+                  <span class="sort-indicator">{% if column.order_by.is_descending %}▼{% else %}▲{% endif %}</span>
+                {% endif %}
+              </a>
+            {% else %}
+              {{ column.header }}
+            {% endif %}
+          </th>
+        {% endfor %}
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for row in table.page.object_list|default:table.rows %}
+        <tr>
+          {% for column, cell in row.items %}
+            <td
+              class="
+                {% if column.column.name in 'ingredient_name supplier' %}text-start{% endif %}
+                {% if column.column.verbose_name == 'Actions' %}actions-col{% endif %}
+                {{ column.attrs.td.class|default:'' }}
+              "
+            >{{ cell }}</td>
+          {% endfor %}
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="{{ table.columns|length }}" class="text-center text-muted py-4">No items.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if table.page and table.paginator.num_pages > 1 %}
+    <div class="d-flex justify-content-between align-items-center mt-2">
+      <div class="text-muted small">
+        Showing {{ table.page.start_index }}–{{ table.page.end_index }} of {{ table.paginator.count }}
+      </div>
+      <nav aria-label="Inventory pagination">
+        <ul class="pagination pagination-sm mb-0">
+          {% if table.page.has_previous %}
+            <li class="page-item"><a class="page-link" href="{% querystring table.prefixed_page_field=table.page.previous_page_number %}">Prev</a></li>
+          {% else %}<li class="page-item disabled"><span class="page-link">Prev</span></li>{% endif %}
+
+          {% for p in table.paginator.page_range %}
+            {% if p == table.page.number %}
+              <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+            {% else %}
+              <li class="page-item"><a class="page-link" href="{% querystring table.prefixed_page_field=p %}">{{ p }}</a></li>
+            {% endif %}
+          {% endfor %}
+
+          {% if table.page.has_next %}
+            <li class="page-item"><a class="page-link" href="{% querystring table.prefixed_page_field=table.page.next_page_number %}">Next</a></li>
+          {% else %}<li class="page-item disabled"><span class="page-link">Next</span></li>{% endif %}
+        </ul>
+      </nav>
+    </div>
+  {% endif %}
+</div>
