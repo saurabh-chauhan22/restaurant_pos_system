@@ -7,14 +7,20 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         menu_items = [
             # Appetizers
-            {'name': 'Bruschetta', 'description': 'Grilled bread with tomatoes, garlic, and basil', 'price': 8.99, 'category': 'appetizers', 'is_vegetarian': True, 'is_gluten_free': False, 'weight': '6 pieces'},
-            {'name': 'Calamari Fritti', 'description': 'Crispy fried squid rings with marinara sauce', 'price': 12.99, 'category': 'appetizers', 'is_vegetarian': False, 'is_gluten_free': False, 'weight': '200g'},
-            {'name': 'Caprese Salad', 'description': 'Fresh mozzarella, tomatoes, and basil with balsamic glaze', 'price': 10.99, 'category': 'appetizers', 'is_vegetarian': True, 'is_gluten_free': True, 'weight': '300g'},
-            {'name': 'Buffalo Wings', 'description': 'Spicy chicken wings with blue cheese dip', 'price': 11.99, 'category': 'appetizers', 'is_vegetarian': False, 'is_gluten_free': False, 'is_spicy': True, 'weight': '12 pieces'},
-            {'name': 'Mozzarella Sticks', 'description': 'Breaded mozzarella cheese with marinara sauce', 'price': 9.99, 'category': 'appetizers', 'is_vegetarian': True, 'is_gluten_free': False, 'weight': '8 pieces'},
-            {'name': 'Onion Rings', 'description': 'Crispy beer-battered onion rings', 'price': 7.99, 'category': 'appetizers', 'is_vegetarian': True, 'is_gluten_free': False, 'weight': '250g'},
-            {'name': 'Chicken Wings', 'description': 'Classic chicken wings with choice of sauce', 'price': 10.99, 'category': 'appetizers', 'is_vegetarian': False, 'is_gluten_free': False, 'weight': '10 pieces'},
-            {'name': 'Shrimp Cocktail', 'description': 'Jumbo shrimp with cocktail sauce', 'price': 13.99, 'category': 'appetizers', 'is_vegetarian': False, 'is_gluten_free': True, 'weight': '6 pieces'},
+            {'name': 'Bruschetta', 'description': 'Grilled bread with tomatoes, garlic, and basil', 'price': 8.99, 'category': 'appetizers', 'is_vegetarian': True, 'is_gluten_free': False, 'weight': '6 pieces', 'allows_cooking_preference': False},
+            {'name': 'Calamari Fritti', 'description': 'Crispy fried squid rings with marinara sauce', 'price': 12.99, 'category': 'appetizers', 'is_vegetarian': False, 'is_gluten_free': False, 'weight': '200g', 'allows_cooking_preference': False},
+            {'name': 'Caprese Salad', 'description': 'Fresh mozzarella, tomatoes, and basil with balsamic glaze', 'price': 10.99, 'category': 'appetizers', 'is_vegetarian': True, 'is_gluten_free': True, 'weight': '300g', 'allows_cooking_preference': False},
+            {'name': 'Buffalo Wings', 'description': 'Spicy chicken wings with blue cheese dip', 'price': 11.99, 'category': 'appetizers', 'is_vegetarian': False, 'is_gluten_free': False, 'is_spicy': True, 'weight': '12 pieces', 'allows_cooking_preference': False},
+            {'name': 'Mozzarella Sticks', 'description': 'Breaded mozzarella cheese with marinara sauce', 'price': 9.99, 'category': 'appetizers', 'is_vegetarian': True, 'is_gluten_free': False, 'weight': '8 pieces', 'allows_cooking_preference': False},
+            {'name': 'Onion Rings', 'description': 'Crispy beer-battered onion rings', 'price': 7.99, 'category': 'appetizers', 'is_vegetarian': True, 'is_gluten_free': False, 'weight': '250g', 'allows_cooking_preference': False},
+            {'name': 'Chicken Wings', 'description': 'Classic chicken wings with choice of sauce', 'price': 10.99, 'category': 'appetizers', 'is_vegetarian': False, 'is_gluten_free': False, 'weight': '10 pieces', 'allows_cooking_preference': False},
+            {'name': 'Shrimp Cocktail', 'description': 'Jumbo shrimp with cocktail sauce', 'price': 13.99, 'category': 'appetizers', 'is_vegetarian': False, 'is_gluten_free': True, 'weight': '6 pieces', 'allows_cooking_preference': False},
+            
+            # Burgers (with cooking preferences)
+            {'name': 'Final Boss Burger', 'description': 'Double patty burger with special sauce, lettuce, cheese, pickles, onions on a sesame seed bun', 'price': 16.99, 'category': 'burgers', 'is_vegetarian': False, 'is_gluten_free': False, 'weight': '450g', 'allows_cooking_preference': True, 'is_bestseller': True},
+            {'name': 'NPC Classic', 'description': 'Single patty burger with lettuce, tomato, onion, pickles and special sauce', 'price': 12.99, 'category': 'burgers', 'is_vegetarian': False, 'is_gluten_free': False, 'weight': '300g', 'allows_cooking_preference': True},
+            {'name': 'Mushroom Swiss Burger', 'description': 'Beef patty topped with sautéed mushrooms and Swiss cheese', 'price': 14.99, 'category': 'burgers', 'is_vegetarian': False, 'is_gluten_free': False, 'weight': '350g', 'allows_cooking_preference': True},
+            {'name': 'BBQ Bacon Burger', 'description': 'Beef patty with BBQ sauce, crispy bacon, and cheddar cheese', 'price': 15.99, 'category': 'burgers', 'is_vegetarian': False, 'is_gluten_free': False, 'weight': '400g', 'allows_cooking_preference': True},
 
             # Soups
             {'name': 'Minestrone Soup', 'description': 'Traditional Italian vegetable soup', 'price': 6.99, 'category': 'soups', 'is_vegetarian': True, 'is_gluten_free': True, 'weight': '400ml'},
@@ -80,9 +86,10 @@ class Command(BaseCommand):
                     'order_quantity': 0,
                     'is_available': True,
                     'is_bestseller': item_data.get('is_bestseller', False),
-                    'is_vegetarian': item_data['is_vegetarian'],
-                    'is_gluten_free': item_data['is_gluten_free'],
+                    'is_vegetarian': item_data.get('is_vegetarian', False),
+                    'is_gluten_free': item_data.get('is_gluten_free', False),
                     'is_spicy': item_data.get('is_spicy', False),
+                    'allows_cooking_preference': item_data.get('allows_cooking_preference', False),
                     'weight': item_data['weight'],
                 }
             )

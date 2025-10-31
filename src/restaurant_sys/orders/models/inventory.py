@@ -1,9 +1,12 @@
 from django.db import models
-from menu.models import MenuItem
 
 __all__ = ['Inventory']
 
 class Inventory(models.Model):
+    """
+    Inventory model represents ingredients/items in stock.
+    Each ingredient can be used by multiple menu items through MenuItemInventoryUsed.
+    """
     UNIT_CHOICES = [
         ('kg', 'Kilograms'),
         ('g', 'Grams'),
@@ -17,12 +20,8 @@ class Inventory(models.Model):
         ('lbs', 'Pounds'),
     ]
     
-    # Link to menu item this ingredient is for
-    menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE, related_name='ingredients')
-    
     # Ingredient details
-    ingredient_name = models.CharField(max_length=255, help_text="Name of the ingredient")
-    quantity_needed = models.DecimalField(max_digits=10, decimal_places=3, help_text="Quantity needed for this menu item")
+    ingredient_name = models.CharField(max_length=255, unique=True, help_text="Name of the ingredient")
     unit = models.CharField(max_length=20, choices=UNIT_CHOICES, help_text="Unit of measurement")
     
     # Inventory tracking
@@ -47,16 +46,16 @@ class Inventory(models.Model):
 
     class Meta:
         db_table = 'inventory'
-        ordering = ['menu_item', 'ingredient_name']
-        unique_together = ['menu_item', 'ingredient_name']
+        ordering = ['ingredient_name']
+        verbose_name_plural = 'Inventory Items'
 
     def __str__(self):
-        return f'{self.ingredient_name} for {self.menu_item.name} ({self.quantity_needed} {self.unit})'
+        return f'{self.ingredient_name} ({self.current_stock} {self.unit})'
     
     @property
     def is_low_stock(self):
         return self.current_stock <= self.minimum_stock
     
-    @property
-    def total_cost(self):
-        return self.quantity_needed * self.cost_per_unit
+    def get_menu_items(self):
+        """Get all menu items that use this ingredient"""
+        return [usage.menu_item for usage in self.menu_item_usages.all()]

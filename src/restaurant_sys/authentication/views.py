@@ -91,11 +91,6 @@ class EmployeeSignupView(CreateView):
             hire_date=form.cleaned_data['hire_date'],
         )
 
-        # # Log the user in after successful creation
-        # login(self.request, user)
-
-        # Success: Redirect to the home page
-        messages.success(self.request, "Account created successfully!")
         return super().form_valid(form)
 
     
@@ -132,44 +127,6 @@ def logout_view(request):
     return redirect("auth:login")
 
 
-# -------------------------------
-# HOST VIEWS - Moved to dashboard app
-# -------------------------------
-
-
-# -------------------------------
-# WAITERS VIEWS
-# -------------------------------
-@login_required
-@has_permission_decorator("take_order")
-def waiter_menu(request):
-    """Waiter: View menu and take orders"""
-    return render(request, "waiter_gui.html")
-
-@login_required
-@has_permission_decorator("modify_order")
-def modify_order(request):
-    """Waiter: Modify existing order"""
-    return render(request, "waiter_gui.html")
-
-@login_required
-@has_permission_decorator("add_orders_after_initial")
-def add_orders(request):
-    """Waiter: Add additional items to order"""
-    return render(request, "waiter_gui.html")
-
-@login_required
-@has_permission_decorator("track_drinks_refills")
-def track_drinks(request):
-    """Waiter: Track drinks refills"""
-    return render(request, "waiter_gui.html")
-
-@login_required
-@has_permission_decorator("take_payment")
-def take_payment(request):
-    """Waiter: Process payments"""
-    return render(request, "waiter_gui.html")
-
 
 # -------------------------------
 # CHEF VIEWS
@@ -197,34 +154,6 @@ def mark_in_progress(request):
 def mark_done(request):
     """Chef: Mark order as done"""
     return render(request, "cook_gui.html")
-
-
-# -------------------------------
-# MANAGER VIEWS
-# -------------------------------
-@login_required
-@has_permission_decorator("assign_tables_to_waiters")
-def assign_tables(request):
-    """Manager: Assign tables to waiters"""
-    return render(request, "manager.html")
-
-@login_required
-@has_permission_decorator("add_remove_workers")
-def manage_workers(request):
-    """Manager: Add or remove workers"""
-    return render(request, "manager.html")
-
-@login_required
-@has_permission_decorator("modify_menu")
-def modify_menu(request):
-    """Manager: Modify menu items"""
-    return render(request, "manager.html")
-
-@login_required
-@has_permission_decorator("approve_price_change")
-def approve_price(request):
-    """Manager: Approve menu price changes"""
-    return render(request, "manager.html")
 
 
 # -------------------------------

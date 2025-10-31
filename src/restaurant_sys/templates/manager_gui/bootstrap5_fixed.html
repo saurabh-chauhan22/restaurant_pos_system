@@ -1,30 +1,28 @@
 {% load django_tables2 %}
 
 <style>
-  /* --- Layout + spacing --- */
   .mgr-table           { font-size:.95rem; table-layout:fixed; width:100%; }
-  .mgr-table thead th  { vertical-align:middle; font-weight:600; white-space:nowrap;
-                         padding:.70rem .70rem; border:0 !important; text-align:center; }
+  .mgr-table thead th   {
+    vertical-align:middle; white-space:nowrap; text-align:center;
+    padding:.70rem .70rem; border:0 !important; font-weight:700; font-size:1rem;
+    letter-spacing:.3px; color:#212529;
+  }
   .mgr-table thead th.col-name-h { text-align:left; padding-left:1rem; }
 
   .mgr-table tbody td  { vertical-align:middle; padding:.60rem .70rem; border:0 !important; text-align:center; }
   .mgr-table tbody td.col-name { text-align:left; padding-left:1rem; }
 
-  /* Zebra striping + row dividers (both) */
-  .mgr-table tbody tr:nth-of-type(odd)  { background:#c8ceda; } /* very light */
+  .mgr-table tbody tr:nth-of-type(odd)  { background:#c8ceda; }
   .mgr-table tbody tr:nth-of-type(even) { background:#ffffff; }
-  .mgr-table tbody tr { border-bottom:1px solid #e5e7eb; }     /* divider after every row */
+  .mgr-table tbody tr { border-bottom:1px solid #e5e7eb; }
 
-  /* Subtle hover */
   .mgr-table.table-hover tbody tr:hover { background:#eef1f6; }
 
-  /* Actions width + compact icon buttons */
   th.actions-col, td.actions-col { width:130px; text-align:center; }
   .btn.btn-icon-sm { padding:.28rem .45rem; line-height:1; border-radius:.5rem; }
 
   .badge { font-size:.75rem; padding:.35rem .6rem; border-radius:.55rem; }
 
-  /* Sorting toggles */
   .sort-link { color:#0d6efd; text-decoration:none; }
   .sort-link:hover { text-decoration:underline; }
   .sort-indicator { font-size:.75rem; margin-left:.20rem; vertical-align:middle; color:#0d6efd; }
@@ -35,25 +33,28 @@
     class="table table-borderless table-hover align-middle mgr-table{% if table.attrs.class %} {{ table.attrs.class }}{% endif %}"
     {% for attr, val in table.attrs.items %}{% if attr != 'class' %} {{ attr }}="{{ val }}"{% endif %}{% endfor %}
   >
-    <!-- Fixed column widths so headers sit right above their values -->
-    <colgroup>
-      <!-- Sr.No. | Name | Category | Price | Available count | Tags | Is available | Actions -->
-      <col style="width: 6%">
-      <col style="width: 22%">
-      <col style="width: 14%">
-      <col style="width: 10%">
-      <col style="width: 14%">
-      <col style="width: 12%">
-      <col style="width: 10%">
-      <col style="width: 12%">
-    </colgroup>
+
+    {# Only lock widths for the 8-column MENU table #}
+    {% if table.attrs.data_colgroup == 'menu8' %}
+      <colgroup>
+        <!-- Sr.No. | Name | Category | Price | Available count | Tags | Is available | Actions -->
+        <col style="width: 6%">
+        <col style="width: 22%">
+        <col style="width: 14%">
+        <col style="width: 10%">
+        <col style="width: 14%">
+        <col style="width: 12%">
+        <col style="width: 10%">
+        <col style="width: 12%">
+      </colgroup>
+    {% endif %}
 
     <thead>
       <tr>
         {% for column in table.columns %}
           <th
             class="
-              {% if column.column.name == 'name' %}col-name-h{% endif %}
+              {% if column.column.name == 'name' or column.column.name == 'ingredient_name' %}col-name-h{% endif %}
               {% if column.column.verbose_name == 'Actions' %}actions-col{% endif %}
               {{ column.attrs.th.class|default:'' }}
             "
@@ -82,7 +83,7 @@
           {% for column, cell in row.items %}
             <td
               class="
-                {% if column.column.name == 'name' %}col-name{% endif %}
+                {% if column.column.name == 'name' or column.column.name == 'ingredient_name' %}col-name{% endif %}
                 {% if column.column.verbose_name == 'Actions' %}actions-col{% endif %}
                 {{ column.attrs.td.class|default:'' }}
               "
@@ -104,7 +105,7 @@
       <div class="text-muted small">
         Showing {{ table.page.start_index }}–{{ table.page.end_index }} of {{ table.paginator.count }}
       </div>
-      <nav aria-label="Menu pagination">
+      <nav aria-label="Pagination">
         <ul class="pagination pagination-sm mb-0">
           {% if table.page.has_previous %}
             <li class="page-item">

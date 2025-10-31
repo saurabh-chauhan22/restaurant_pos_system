@@ -3,300 +3,114 @@
 
 {% block title %}Waiter Menu - Restaurant Management System{% endblock %}
 
-{% block extra_css %}
-<style>
-    :root {
-        --primary-color: #2c3e50;
-        --secondary-color: #34495e;
-        --success-color: #28a745;
-        --warning-color: #ffc107;
-        --danger-color: #dc3545;
-        --info-color: #17a2b8;
-        --light-bg: #f8f9fa;
-        --border-color: #dee2e6;
-    }
-
-    .waiter-header {
-        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
-        color: white;
-        padding: 20px 0;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        margin-bottom: 30px;
-        border-radius: 12px;
-    }
-
-    .waiter-header h1 {
-        font-size: 2.5rem;
-        font-weight: 700;
-        margin: 0;
-        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-    }
-
-    .waiter-header .welcome-text {
-        font-size: 1.2rem;
-        opacity: 0.9;
-        margin-top: 10px;
-    }
-
-
-    .order-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 8px 0;
-        border-bottom: 1px solid #eee;
-    }
-
-    .order-item:last-child {
-        border-bottom: none;
-    }
-
-    .order-total {
-        font-weight: bold;
-        font-size: 18px;
-        color: #28a745;
-        margin-top: 15px;
-        padding-top: 15px;
-        border-top: 2px solid #28a745;
-    }
-
-    .form-section {
-        margin-bottom: 30px;
-        padding: 25px;
-        border: none;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-
-    .form-section h4 {
-        margin-bottom: 20px;
-        color: var(--primary-color);
-        font-weight: 600;
-        border-bottom: 3px solid var(--info-color);
-        padding-bottom: 10px;
-    }
-
-
-    .alert {
-        margin-bottom: 20px;
-        border-radius: 8px;
-        border: none;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-
-    .btn-group {
-        display: flex;
-        gap: 15px;
-        margin-top: 20px;
-    }
-
-    .btn-group button {
-        flex: 1;
-        padding: 12px 20px;
-        border-radius: 8px;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-
-    .btn-primary {
-        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-        border: none;
-        box-shadow: 0 2px 4px rgba(0,123,255,0.3);
-    }
-
-    .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0,123,255,0.4);
-    }
-
-    .btn-success {
-        background: linear-gradient(135deg, var(--success-color) 0%, #20c997 100%);
-        border: none;
-        box-shadow: 0 2px 4px rgba(40,167,69,0.3);
-    }
-
-    .btn-success:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(40,167,69,0.4);
-    }
-
-    .btn-warning {
-        background: linear-gradient(135deg, var(--warning-color) 0%, #e0a800 100%);
-        border: none;
-        color: #000;
-        box-shadow: 0 2px 4px rgba(255,193,7,0.3);
-    }
-
-    .btn-warning:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(255,193,7,0.4);
-    }
-
-    .btn-secondary {
-        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
-        border: none;
-        box-shadow: 0 2px 4px rgba(108,117,125,0.3);
-    }
-
-    .btn-secondary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(108,117,125,0.4);
-    }
-
-    /* Active navigation link */
-    nav ul li a.active {
-        background-color: rgba(255,255,255,0.2);
-        font-weight: 600;
-    }
-
-    /* Responsive design */
-    @media (max-width: 768px) {
-        .waiter-header h1 {
-            font-size: 2rem;
-        }
-        
-        .btn-group {
-            flex-direction: column;
-            gap: 10px;
-        }
-        
-        .btn-group button {
-            margin-bottom: 5px;
-        }
-    }
-
-    @media (max-width: 576px) {
-        .form-section {
-            padding: 15px;
-        }
-    }
-</style>
-{% endblock %}
-
 {% block content %}
 <!-- Waiter Header -->
-<div class="waiter-header text-center">
-    <h1><i class="fas fa-concierge-bell"></i> Waiter Order Management</h1>
-    <div class="welcome-text">Welcome, {{ request.user.username }} | Manage orders and serve customers</div>
+<div class="bg-dark bg-gradient text-white text-center p-4 mb-4 rounded-3 shadow">
+    <h1 class="display-4 fw-bold">
+        <i class="fas fa-concierge-bell"></i> Waiter Order Management
+    </h1>
+    <p class="lead mb-0">Welcome, {{ request.user.username }} | Manage orders and serve customers</p>
 </div>
+
+<!-- Messages -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+{% endif %}
 
 <!-- New Order Form -->
-<div class="form-section">
-    <h4><i class="fas fa-plus-circle"></i> Create New Order</h4>
-    <form method="post" id="newOrderForm">
-        {% csrf_token %}
-        <input type="hidden" name="action" value="create_order">
-        
-        <div class="row">
-            <div class="col-md-6">
-                <h5><i class="fas fa-clipboard-list"></i> Order Details</h5>
-                {{ order_form|crispy }}
+<div class="card shadow-lg mb-4">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">
+            <i class="fas fa-plus-circle"></i> Create New Order
+        </h4>
+    </div>
+    <div class="card-body bg-light">
+        <form method="post" action="{% url 'dashboard:waiter_view' %}">
+            {% csrf_token %}
+            
+            <!-- Order Information -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <h5 class="border-bottom border-primary pb-2 mb-3">
+                        <i class="fas fa-clipboard-list"></i> Order Details
+                    </h5>
+                    {{ order_form|crispy }}
+                </div>
             </div>
-            <div class="col-md-6">
-                <h5><i class="fas fa-utensils"></i> Order Items</h5>
-                {{ order_item_formset.management_form }}
-                {% for form in order_item_formset %}
-                    <div class="order-item-form">
-                        {{ form|crispy }}
+            
+            <!-- Order Items -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="border-bottom border-success pb-2 mb-0 flex-grow-1">
+                            <i class="fas fa-utensils"></i> Order Items
+                        </h5>
+                        <div class="btn-group ms-3" role="group">
+                            <button type="submit" name="action" value="add_item" class="btn btn-success btn-sm">
+                                <i class="fas fa-plus"></i> Add Menu Item
+                            </button>
+                            <button type="submit" name="action" value="clear_items" class="btn btn-warning btn-sm">
+                                <i class="fas fa-trash-alt"></i> Clear All Items
+                            </button>
+                        </div>
                     </div>
-                {% endfor %}
-                <button type="button" class="btn btn-secondary" onclick="addOrderItem()">
-                    <i class="fas fa-plus"></i> Add Item
+                    
+                    {{ order_item_formset.management_form }}
+                    
+                    {% for form in order_item_formset %}
+                        <div class="card mb-3 border-secondary">
+                            <div class="card-body bg-white">
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        {{ form.menu_item|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-2">
+                                        {{ form.quantity|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        {{ form.cooking_preference|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        {{ form.special_instructions|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-1 d-flex align-items-end">
+                                        <div class="form-check">
+                                            {{ form.DELETE }}
+                                            <label for="{{ form.DELETE.id_for_label }}" class="form-check-label text-danger">
+                                                <small>Remove</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle"></i>
+                        <small>
+                            <strong>Tip:</strong> Use "Add Menu Item" to add more forms (page will refresh). Check "Remove" and submit to delete items. "Clear All Items" resets to one empty form.
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="d-grid gap-3 d-md-flex justify-content-md-end mt-4">
+                <button type="submit" name="action" value="create_order" class="btn btn-primary btn-lg px-5">
+                    <i class="fas fa-check"></i> Create Order
+                </button>
+                <button type="submit" name="action" value="clear_form" class="btn btn-secondary btn-lg px-5">
+                    <i class="fas fa-eraser"></i> Reset Form
                 </button>
             </div>
-        </div>
-        <div class="btn-group">
-            <button type="submit" class="btn btn-primary">
-                <i class="fas fa-check"></i> Create Order
-            </button>
-            <button type="button" class="btn btn-secondary" onclick="clearNewOrder()">
-                <i class="fas fa-eraser"></i> Clear Form
-            </button>
-        </div>
-    </form>
+        </form>
+    </div>
 </div>
 
-{% endblock %}
-
-{% block extra_js %}
-<script>
-// Customer and table data from Django
-const customersData = {{ customers_data|safe }};
-
-function updateTableFromCustomer(customerSelect) {
-    const tableSelect = document.querySelector('select[name="table"]');
-    const selectedCustomerId = customerSelect.value;
-    
-    if (selectedCustomerId) {
-        const customer = customersData.find(c => c.id == selectedCustomerId);
-        if (customer) {
-            // Update the table field with the customer's table
-            tableSelect.value = customer.table_id;
-            tableSelect.innerHTML = `<option value="${customer.table_id}">Table ${customer.table_number}</option>`;
-        }
-    } else {
-        // Reset table field
-        tableSelect.value = '';
-        tableSelect.innerHTML = '<option value="">Table will be auto-selected</option>';
-    }
-}
-
-function addOrderItem() {
-    // Add a new order item form dynamically using the formset
-    const formsetContainer = document.querySelector('.order-item-form').parentNode;
-    const formCount = document.querySelectorAll('.order-item-form').length;
-    const totalFormsInput = document.querySelector('[name="form-TOTAL_FORMS"]');
-    
-    // Create a new form using the same structure as the existing forms
-    const newForm = document.createElement('div');
-    newForm.className = 'order-item-form';
-    newForm.innerHTML = `
-        <div class="row">
-            <div class="col-md-4">
-                <label for="id_form-${formCount}-menu_item" class="form-label">Menu Item</label>
-                <select name="form-${formCount}-menu_item" id="id_form-${formCount}-menu_item" class="form-control">
-                    <option value="">Select a menu item</option>
-                    {% for menu_item in menu_items %}
-                        <option value="{{ menu_item.id }}">{{ menu_item.name }} - ${{ menu_item.price }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label for="id_form-${formCount}-quantity" class="form-label">Quantity</label>
-                <input type="number" name="form-${formCount}-quantity" id="id_form-${formCount}-quantity" class="form-control" min="1" max="10" value="1">
-            </div>
-            <div class="col-md-5">
-                <label for="id_form-${formCount}-special_instructions" class="form-label">Special Instructions</label>
-                <input type="text" name="form-${formCount}-special_instructions" id="id_form-${formCount}-special_instructions" class="form-control" placeholder="Special instructions">
-            </div>
-        </div>
-    `;
-    formsetContainer.appendChild(newForm);
-    
-    // Update the form count in the management form
-    if (totalFormsInput) {
-        totalFormsInput.value = formCount + 1;
-    }
-}
-
-function clearNewOrder() {
-    document.getElementById('newOrderForm').reset();
-    
-    // Reset table field
-    const tableSelect = document.querySelector('select[name="table"]');
-    tableSelect.innerHTML = '<option value="">Table will be auto-selected</option>';
-}
-
-// Initialize on page load
-document.addEventListener('DOMContentLoaded', function() {
-    // Set up the customer select change handler
-    const customerSelect = document.querySelector('select[name="customer"]');
-    if (customerSelect) {
-        customerSelect.addEventListener('change', function() {
-            updateTableFromCustomer(this);
-        });
-    }
-});
-</script>
 {% endblock %}

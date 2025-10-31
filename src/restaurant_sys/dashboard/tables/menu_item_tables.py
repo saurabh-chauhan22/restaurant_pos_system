@@ -76,6 +76,7 @@ class MenuItemTable(TableBase):
             "actions",
         )
         order_by = ("name",)
+        attrs = {"class": "mgr-table", "data_colgroup": "menu8"}
 
     # --- Render helpers -------------------------------------------------
 
