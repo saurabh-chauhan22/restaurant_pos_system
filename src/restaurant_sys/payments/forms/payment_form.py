@@ -2,12 +2,12 @@ from django import forms
 from django.db.models import Q
 from ..models import Payment
 from orders.models import Customer, Order
-
+from django.utils.html import format_html
 
 class PaymentForm(forms.ModelForm):
-    # Add a multiple choice field for orders
+
     orders = forms.ModelMultipleChoiceField(
-        queryset=Order.objects.none(),  # Will be set dynamically
+        queryset=Order.objects.none(),
         widget=forms.CheckboxSelectMultiple(attrs={
             'class': 'form-check-input order-checkbox'
         }),
@@ -64,8 +64,9 @@ class PaymentForm(forms.ModelForm):
 
         # If customer is selected (either from POST data or instance)
         customer_id = None
-        if self.data.get('customer'):
-            customer_id = self.data.get('customer')
+        customer_id = self.data.get('customer') or kwargs.get('initial', {}).get('customer')
+        if not customer_id and 'request' in kwargs:
+            customer_id = kwargs['request'].GET.get('customer')
         elif self.instance.pk and hasattr(self.instance, 'customer'):
             customer_id = self.instance.customer_id
 
@@ -75,6 +76,25 @@ class PaymentForm(forms.ModelForm):
                 customer_id=customer_id,
                 order_payment__isnull=True  # No payment link exists
             ).prefetch_related('items').order_by('-created_at')
+
+            def label_from_instance(order):
+                items_html = ""
+                for item in order.items.all():
+                    items_html += f"""
+                        <li>
+                            <strong>{item.menu_item.name}</strong> × {item.quantity} — ${item.get_total_price():.2f}
+                            <br><small>{item.get_chef_instructions()}</small>
+                        </li>
+                    """
+                dropdown_html = f"""
+                    <details class='order-details'>
+                        <summary>Order #{order.number} (${order.calculate_subtotal():.2f})</summary>
+                        <ul>{items_html}</ul>
+                    </details>
+                """
+                return format_html(dropdown_html)
+
+            self.fields['orders'].label_from_instance = label_from_instance
 
     def clean(self):
         cleaned_data = super().clean()

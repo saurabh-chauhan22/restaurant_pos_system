@@ -48,8 +48,36 @@
             <div class="orders-selection-container p-3 border rounded bg-light">
                 <p class="text-muted small mb-2">Select orders to include in this payment:</p>
                 <div id="ordersCheckboxes">
-                    {{ form.orders }}
-                </div>
+                {% for order in form.fields.orders.queryset %}
+                    <div class="form-check mb-2 p-2 border rounded bg-white">
+                        <input type="checkbox"
+                               name="orders"
+                               value="{{ order.id }}"
+                               class="form-check-input order-checkbox"
+                               id="order_{{ order.id }}"
+                               data-subtotal="{{ order.calculate_subtotal }}">
+                        <label class="form-check-label w-100" for="order_{{ order.id }}">
+                            <details class="order-details">
+                                <summary>
+                                    <strong>Order #{{ order.number }}</strong> — ${{ order.calculate_subtotal|floatformat:2 }}
+                                </summary>
+                                <ul class="mb-0 ps-3">
+                                    {% for item in order.items.all %}
+                                        <li>
+                                            {{ item.menu_item.name }} × {{ item.quantity }}
+                                            — ${{ item.get_total_price|floatformat:2 }}
+                                            <br>
+                                            <small class="text-muted">{{ item.get_chef_instructions }}</small>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </details>
+                        </label>
+                    </div>
+    {% endfor %}
+</div>
+
+
             </div>
             {% if form.orders.errors %}
                 <div class="text-danger small mt-1">
@@ -327,6 +355,20 @@
         text-align: center;
         box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
         margin-bottom: 10px;
+    }
+        .order-details summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: #3b5266;
+    }
+    .order-details ul {
+        margin: 8px 0 0 20px;
+        padding-left: 10px;
+        list-style: disc;
+    }
+    .order-details li {
+        margin-bottom: 4px;
+        color: #495057;
     }
 
     /* Summary Stats */
@@ -619,6 +661,27 @@
             const total = subtotal + tax + gratuity;
             totalDisplay.textContent = total.toFixed(2);
         }
+        // === ORDER CHECKBOX AUTO-CALC ===
+        const orderCheckboxes = document.querySelectorAll('.order-checkbox');
+        const TAX_RATE = 0.07;
+
+        function updateSubtotalAndTax() {
+            let subtotal = 0;
+            orderCheckboxes.forEach(cb => {
+                if (cb.checked) {
+                    const subtotalValue = parseFloat(cb.dataset.subtotal || 0);
+                    subtotal += subtotalValue;
+                }
+            });
+            subtotalInput.value = subtotal.toFixed(2);
+            const taxAmount = subtotal * TAX_RATE;
+            taxInput.value = taxAmount.toFixed(2);
+            updateTotal();
+        }
+
+// Attach listeners
+orderCheckboxes.forEach(cb => cb.addEventListener('change', updateSubtotalAndTax));
+
 
         // Listen for changes in amount inputs
         if (subtotalInput) subtotalInput.addEventListener('input', updateTotal);
@@ -703,8 +766,7 @@
         if (customerSelect && paymentForm) {
             customerSelect.addEventListener('change', function() {
                 if (this.value) {
-                    // Submit form to reload with orders for selected customer
-                    // This will trigger a GET request and re-render the form
+
                     const url = new URL(window.location.href);
                     url.searchParams.set('customer', this.value);
                     window.location.href = url.toString();
@@ -712,14 +774,14 @@
             });
         }
 
-        // If customer parameter in URL, pre-select it
+
         const urlParams = new URLSearchParams(window.location.search);
         const customerParam = urlParams.get('customer');
         if (customerParam && customerSelect) {
             customerSelect.value = customerParam;
         }
 
-        // Form validation before submit
+
         form.addEventListener('submit', function(e) {
             const subtotal = parseFloat(subtotalInput.value) || 0;
             const tax = parseFloat(taxInput.value) || 0;

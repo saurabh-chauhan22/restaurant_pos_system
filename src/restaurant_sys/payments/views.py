@@ -23,7 +23,7 @@ class PaymentsView(SuccessMessageMixin, CreateView):
     model = Payment
     form_class = PaymentForm
     template_name = 'payments.html'
-    success_url = reverse_lazy('payments:payments_view')
+    success_url = reverse_lazy('payments')
 
     def get_context_data(self, **kwargs):
         """Provide context data for the payment template"""
@@ -126,3 +126,23 @@ class PaymentsView(SuccessMessageMixin, CreateView):
                     messages.error(self.request, f'{field_label}: {error}')
 
         return super().form_invalid(form)
+
+    def get_form_kwargs(self):
+        """Include customer ID from query params so unpaid orders load correctly"""
+        kwargs = super().get_form_kwargs()
+
+        # Handle ?customer=<id> from GET request
+        customer_id = self.request.GET.get('customer')
+        if customer_id:
+            # Pass it in form data so PaymentForm picks it up
+            data = kwargs.get('data', None)
+            if data is None:
+                # For GET requests
+                kwargs['data'] = {'customer': customer_id}
+            else:
+                # For POST, preserve existing form data
+                mutable = data._mutable
+                data._mutable = True
+                data['customer'] = customer_id
+                data._mutable = mutable
+        return kwargs
