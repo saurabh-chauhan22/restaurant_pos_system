@@ -13,6 +13,7 @@ from ..forms import OrderForm, OrderItemFormSet, OrderItemForm, BaseOrderItemFor
 from orders.models import Order, OrderItem, Customer
 from menu.models import MenuItem
 from authentication.models import EmployeeProfile
+from tables.models import TableStatusEnum
 
 
 @method_decorator(login_required, name='dispatch')
@@ -157,7 +158,7 @@ class WaiterView(TemplateView):
                     
                     # Update table status
                     if order.table:
-                        order.table.status = 'Occupied'
+                        order.table.status = TableStatusEnum.OCCUPIED
                         order.table.save()
                     
                     # Reset session
@@ -183,3 +184,76 @@ class WaiterView(TemplateView):
             number = str(random.randint(1000, 9999))
             if not Order.objects.filter(number=number).exists():
                 return number
+
+
+@method_decorator(login_required, name='dispatch')
+class WaiterOrdersView(TemplateView):
+    """View for managing orders by table"""
+    template_name = 'waiter_orders.html'
+    permission_required = "modify_order"
+    
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        
+        # Import Tables model
+        from tables.models import Tables
+        from orders.models.order import OrderStatusEnum
+        
+        # Get all tables
+        all_tables = Tables.available.all().order_by('pk')
+        
+        # Build a list of tables with their active orders
+        tables_with_orders = []
+        for table in all_tables:
+            # Get all active orders (not SERVED) for this table
+            active_orders = Order.objects.filter(
+                table=table
+            ).exclude(
+                status=OrderStatusEnum.SERVED
+            ).select_related('customer', 'employee').prefetch_related('items__menu_item').order_by('-created_at')
+            
+            tables_with_orders.append({
+                'table': table,
+                'orders': active_orders,
+                'has_orders': active_orders.exists()
+            })
+        
+        context['tables_with_orders'] = tables_with_orders
+        context['status_choices'] = OrderStatusEnum.choices
+        
+        return context
+    
+    def post(self, request, *args, **kwargs):
+        """Handle HTMX POST requests for order status updates"""
+        from orders.models.order import OrderStatusEnum
+        from django.http import HttpResponse
+        
+        order_id = request.POST.get('order_id')
+        new_status = request.POST.get('status')
+        
+        try:
+            order = Order.objects.get(id=order_id)
+            order.status = new_status
+            order.save()
+            
+            # Return success message for HTMX
+            status_display = dict(OrderStatusEnum.choices)[new_status]
+            message = f'Order #{order.number} status updated to {status_display}'
+            
+            # Return updated order card HTML
+            from django.template.loader import render_to_string
+            html = render_to_string('partials/order_card.html', {
+                'order': order,
+                'status_choices': OrderStatusEnum.choices
+            })
+            
+            # Add success message as HX-Trigger header
+            response = HttpResponse(html)
+            response['HX-Trigger'] = f'{{"showMessage": "{message}"}}'
+            return response
+            
+        except Order.DoesNotExist:
+            return HttpResponse('<div class="alert alert-danger">Order not found</div>', status=404)
+        except Exception as e:
+            return HttpResponse(f'<div class="alert alert-danger">Error: {str(e)}</div>', status=500)

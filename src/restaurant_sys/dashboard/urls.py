@@ -3,7 +3,8 @@ from .views import (
     HomeView, HostView, WaiterView, ManagerStaffView, 
     ManagerOrdersView, ManagerLogsView, ManagerMenuView, ManagerInventoryView,
     MenuItemCreateView, MenuItemUpdateView, MenuItemDeleteView,
-    InventoryCreateView, InventoryUpdateView, InventoryDeleteView
+    InventoryCreateView, InventoryUpdateView, InventoryDeleteView,
+    WaiterOrdersView
 )
 
 app_name = "dashboard"
@@ -11,7 +12,10 @@ app_name = "dashboard"
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
     path("host/", HostView.as_view(), name="host_view"),
+    
     path("waiter/", WaiterView.as_view(), name="waiter_view"),
+    path("waiter-orders/", WaiterOrdersView.as_view(), name="waiter_orders"),
+    
     path("manager/", ManagerMenuView.as_view(), name="manager_view"),
     path("manager/staff/", ManagerStaffView.as_view(), name="manager_staff_view"),
     path("manager/orders/", ManagerOrdersView.as_view(), name="manager_orders_view"),

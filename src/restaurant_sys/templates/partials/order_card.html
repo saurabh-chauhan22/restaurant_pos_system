@@ -1,0 +1,101 @@
+{% load static %}
+
+<div id="order-{{ order.id }}" class="card mb-3 border-success">
+    <div class="card-header bg-success bg-gradient text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="fas fa-receipt"></i> Order #{{ order.number }}
+        </h5>
+        <span class="badge bg-light text-dark">
+            {{ order.created_at|date:"M d, Y H:i" }}
+        </span>
+    </div>
+    
+    <div class="card-body">
+        <!-- Customer Info -->
+        <div class="mb-3">
+            <h6 class="text-primary">
+                <i class="fas fa-user"></i> Customer Information
+            </h6>
+            <p class="mb-1">
+                <strong>Name:</strong> {{ order.customer.first_name }} {{ order.customer.last_name }}
+            </p>
+            {% if order.customer.phone_number %}
+            <p class="mb-1">
+                <strong>Phone:</strong> {{ order.customer.phone_number }}
+            </p>
+            {% endif %}
+        </div>
+        
+        <!-- Order Items -->
+        <div class="mb-3">
+            <h6 class="text-primary">
+                <i class="fas fa-utensils"></i> Order Items
+            </h6>
+            <ul class="list-group list-group-flush">
+                {% for item in order.items.all %}
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <span>
+                            <strong>{{ item.quantity }}x</strong> {{ item.menu_item.name }}
+                        </span>
+                        <span class="text-success fw-bold">${{ item.total_price }}</span>
+                    </div>
+                    {% if item.cooking_preference != 'none' %}
+                    <small class="text-muted d-block">
+                        <i class="fas fa-fire"></i> {{ item.get_cooking_preference_display }}
+                    </small>
+                    {% endif %}
+                    {% if item.special_instructions %}
+                    <small class="text-muted d-block">
+                        <i class="fas fa-comment"></i> {{ item.special_instructions }}
+                    </small>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            <div class="mt-2 text-end">
+                <strong>Total: <span class="text-success fs-5">${{ order.total_cost }}</span></strong>
+            </div>
+        </div>
+        
+        {% if order.notes %}
+        <!-- Order Notes -->
+        <div class="alert alert-info mb-3">
+            <i class="fas fa-sticky-note"></i> <strong>Notes:</strong> {{ order.notes }}
+        </div>
+        {% endif %}
+        
+        <!-- Status Update Section -->
+        <div class="border-top pt-3">
+            <h6 class="text-primary mb-3">
+                <i class="fas fa-tasks"></i> Update Order Status
+            </h6>
+            
+            <form hx-post="{% url 'dashboard:waiter_orders' %}" 
+                  hx-target="#order-{{ order.id }}"
+                  hx-swap="outerHTML"
+                  class="row g-2 align-items-end">
+                {% csrf_token %}
+                <input type="hidden" name="order_id" value="{{ order.id }}">
+                
+                <div class="col-md-8">
+                    <label class="form-label fw-bold">Current Status:</label>
+                    <select name="status" class="form-select" required>
+                        {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
