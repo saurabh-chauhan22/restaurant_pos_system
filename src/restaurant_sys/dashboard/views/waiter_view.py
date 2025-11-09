@@ -34,7 +34,7 @@ class WaiterView(TemplateView):
             formset=BaseOrderItemFormSet,
             extra=extra_forms,
             can_delete=True,
-            min_num=0,  # Changed to 0 to allow clearing
+            min_num=0,  # allow clearing
             validate_min=False
         )
         
@@ -91,8 +91,6 @@ class WaiterView(TemplateView):
         """Handle complete order creation"""
         # Get current extra count
         extra_forms = request.session.get('order_extra_forms', 1)
-        
-        # Create formset with same extra count
         
         DynamicOrderItemFormSet = inlineformset_factory(
             Order,
@@ -164,7 +162,10 @@ class WaiterView(TemplateView):
                     # Reset session
                     request.session['order_extra_forms'] = 1
                     
-                    messages.success(request, f'Order #{order.number} created successfully! Total: ${total_cost:.2f}')
+                    messages.success(
+                        request,
+                        f'Order #{order.number} created successfully! Total: ${total_cost:.2f}'
+                    )
                     return redirect('dashboard:waiter_view')
                     
             except Exception as e:
@@ -192,7 +193,6 @@ class WaiterOrdersView(TemplateView):
     template_name = 'waiter_orders.html'
     permission_required = "modify_order"
     
-    
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         
@@ -207,11 +207,14 @@ class WaiterOrdersView(TemplateView):
         tables_with_orders = []
         for table in all_tables:
             # Get all active orders (not SERVED) for this table
-            active_orders = Order.objects.filter(
-                table=table
-            ).exclude(
-                status=OrderStatusEnum.SERVED
-            ).select_related('customer', 'employee').prefetch_related('items__menu_item').order_by('-created_at')
+            active_orders = (
+                Order.objects
+                .filter(table=table)
+                .exclude(status=OrderStatusEnum.SERVED)
+                .select_related('customer', 'employee')
+                .prefetch_related('items__menu_item')
+                .order_by('-created_at')
+            )
             
             tables_with_orders.append({
                 'table': table,
@@ -225,35 +228,31 @@ class WaiterOrdersView(TemplateView):
         return context
     
     def post(self, request, *args, **kwargs):
-        """Handle HTMX POST requests for order status updates"""
+        """
+        Handle status updates for orders (no HTMX now):
+        - Update order status
+        - Show a Django message
+        - Redirect back to this page (fresh data, badges correct)
+        """
         from orders.models.order import OrderStatusEnum
-        from django.http import HttpResponse
-        
+
         order_id = request.POST.get('order_id')
         new_status = request.POST.get('status')
-        
+
         try:
             order = Order.objects.get(id=order_id)
             order.status = new_status
             order.save()
-            
-            # Return success message for HTMX
+
             status_display = dict(OrderStatusEnum.choices)[new_status]
-            message = f'Order #{order.number} status updated to {status_display}'
-            
-            # Return updated order card HTML
-            from django.template.loader import render_to_string
-            html = render_to_string('partials/order_card.html', {
-                'order': order,
-                'status_choices': OrderStatusEnum.choices
-            })
-            
-            # Add success message as HX-Trigger header
-            response = HttpResponse(html)
-            response['HX-Trigger'] = f'{{"showMessage": "{message}"}}'
-            return response
-            
+            messages.success(
+                request,
+                f'Order #{order.number} status updated to {status_display}'
+            )
         except Order.DoesNotExist:
-            return HttpResponse('<div class="alert alert-danger">Order not found</div>', status=404)
+            messages.error(request, 'Order not found.')
         except Exception as e:
-            return HttpResponse(f'<div class="alert alert-danger">Error: {str(e)}</div>', status=500)
+            messages.error(request, f'Error updating order: {e}')
+
+        # Full reload ensures the badge / cards are always in sync
+        return redirect('dashboard:waiter_orders')

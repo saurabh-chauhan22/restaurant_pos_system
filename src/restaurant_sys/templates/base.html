@@ -30,13 +30,19 @@
         <header>
             <nav>
                 <ul>
+                    {# HOME LINK #}
+                    {% if not request.user|has_role:'chef' %}
                     <li><a href="{% url 'dashboard:home' %}">Home</a></li>
+                    {% endif %}
+                    {# WAITER MENU #}
                     {% if request.user.is_authenticated and request.user|has_role:'waiter' %}
                     <li><a href="{% url 'dashboard:waiter_view' %}">Menu</a></li>
                     {% endif %}
-                    {% if request.user.is_authenticated and request.user|can:'see_kitchen_orders' %}
-                    <li><a href="{% url 'orders' %}">Orders</a></li>
+                    {# KITCHEN ORDERS #}
+                    {% if request.user.is_authenticated and request.user|can:'see_kitchen_orders' and request.user|has_role:'chef' %}
+                    <li><a href="{% url 'orders:kitchen_board' %}">Orders</a></li>
                     {% endif %}
+                    {# PAYMENT LINK #}
                     {% if request.user.is_authenticated and request.user|can:'take_payment' %}
                     <li><a href="{% url 'payments' %}">Payments</a></li>
                     {% endif %}
@@ -78,7 +84,72 @@
         </footer>
 
     </div>
-    
+
+    {# Global toast container for waiter notifications #}
+    <div id="global-waiter-toast-container"
+         class="position-fixed top-0 end-0 p-3"
+         style="z-index: 2000;"></div>
+
+    <script>
+    (function() {
+        // Only run waiter polling for logged-in waiters
+        {% if request.user.is_authenticated and request.user|has_role:'waiter' %}
+
+        const seenReady = new Set();
+
+        function showWaiterToast(message) {
+            const container = document.getElementById('global-waiter-toast-container');
+            if (!container) return;
+
+            const id = 'wtoast-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+
+            container.insertAdjacentHTML('beforeend', `
+                <div id="${id}" class="toast align-items-center text-white bg-primary border-0"
+                     role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="fas fa-bell me-1"></i> ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                                data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            `);
+
+            const el = document.getElementById(id);
+            const toast = new bootstrap.Toast(el, { delay: 5000 });
+            toast.show();
+            el.addEventListener('hidden.bs.toast', function() {
+                el.remove();
+            });
+        }
+
+        function pollReadyOrders() {
+            fetch("{% url 'orders:waiter_ready_feed' %}", {
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (!data || !Array.isArray(data.orders)) return;
+                data.orders.forEach(o => {
+                    const key = String(o.id);
+                    if (seenReady.has(key)) return;
+                    seenReady.add(key);
+                    const tableLabel = o.table || '?';
+                    showWaiterToast(`Order #${o.number} for Table ${tableLabel} is ready to serve.`);
+                });
+            })
+            .catch(() => {})
+            .finally(() => {
+                setTimeout(pollReadyOrders, 10000);  // every 10 seconds
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', pollReadyOrders);
+        {% endif %}
+    })();
+    </script>
+
     {% block extra_js %}{% endblock %}
 </body>
 </html>

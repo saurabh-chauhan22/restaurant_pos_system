@@ -19,10 +19,6 @@
     </a>
 </div>
 
-<!-- Success Message Toast Container -->
-<div id="toast-container" class="position-fixed top-0 end-0 p-3" style="z-index: 11">
-</div>
-
 <!-- Messages -->
 {% if messages %}
     {% for message in messages %}
@@ -40,10 +36,14 @@
         <div class="card shadow-lg h-100 {% if table_data.has_orders %}border-primary{% else %}border-secondary{% endif %}">
             <!-- Table Header -->
             <div class="card-header {% if table_data.has_orders %}bg-primary{% else %}bg-secondary{% endif %} text-white">
-                <h4 class="mb-0">
-                    <i class="fas fa-chair"></i> Table {{ table_data.table.pk }}
+                <h4 class="mb-0 d-flex justify-content-between align-items-center">
+                    <span>
+                        <i class="fas fa-chair"></i> Table {{ table_data.table.pk }}
+                    </span>
                     {% if table_data.has_orders %}
-                        <span class="badge bg-warning text-dark float-end">{{ table_data.orders.count }} Active Order{{ table_data.orders.count|pluralize }}</span>
+                        <span class="badge bg-warning text-dark">
+                            {{ table_data.orders.count }} Active Order{{ table_data.orders.count|pluralize }}
+                        </span>
                     {% endif %}
                 </h4>
             </div>
@@ -53,7 +53,7 @@
                 {% if table_data.has_orders %}
                     <!-- Active Orders for this Table -->
                     {% for order in table_data.orders %}
-                        <div id="order-{{ order.id }}" class="card mb-3 border-success">
+                        <div class="card mb-3 border-success">
                             <div class="card-header bg-success bg-gradient text-white d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0">
                                     <i class="fas fa-receipt"></i> Order #{{ order.number }}
@@ -124,10 +124,8 @@
                                         <i class="fas fa-tasks"></i> Update Order Status
                                     </h6>
                                     
-                                    <form hx-post="{% url 'dashboard:waiter_orders' %}" 
-                                          hx-target="#order-{{ order.id }}"
-                                          hx-swap="outerHTML"
-                                          class="row g-2 align-items-end">
+                                    <!-- Normal POST back to the same view -->
+                                    <form method="post" action="{% url 'dashboard:waiter_orders' %}" class="row g-2 align-items-end">
                                         {% csrf_token %}
                                         <input type="hidden" name="order_id" value="{{ order.id }}">
                                         
@@ -176,40 +174,4 @@
 
 {% endblock %}
 
-{% block extra_js %}
-<script>
-    // Listen for HTMX showMessage trigger
-    document.body.addEventListener('showMessage', function(evt) {
-        const message = evt.detail.value;
-        showToast(message);
-    });
-    
-    // Toast notification function
-    function showToast(message) {
-        const toastContainer = document.getElementById('toast-container');
-        const toastId = 'toast-' + Date.now();
-        
-        const toastHTML = `
-            <div id="${toastId}" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
-                <div class="d-flex">
-                    <div class="toast-body">
-                        <i class="fas fa-check-circle"></i> ${message}
-                    </div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-                </div>
-            </div>
-        `;
-        
-        toastContainer.insertAdjacentHTML('beforeend', toastHTML);
-        
-        const toastElement = document.getElementById(toastId);
-        const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
-        toast.show();
-        
-        // Remove toast element after it's hidden
-        toastElement.addEventListener('hidden.bs.toast', function() {
-            toastElement.remove();
-        });
-    }
-</script>
-{% endblock %}
+{% block extra_js %}{% endblock %}

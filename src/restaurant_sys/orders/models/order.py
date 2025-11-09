@@ -20,6 +20,8 @@ class Order(models.Model):
     time_since_order = models.DurationField(null=True, blank=True)
     total_cost = models.DecimalField(max_digits=10, decimal_places=2)
     notes = models.TextField(blank=True, help_text="Special instructions")
+    ready_notified = models.BooleanField(default=False)
+    ready_since = models.DateTimeField(null=True, blank=True)
     class Meta:
         db_table = 'order'
 
