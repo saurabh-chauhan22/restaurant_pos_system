@@ -31,13 +31,12 @@
     <!-- Orders grid -->
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
       {% for order in orders %}
-        {% with order.get_status_display as status_text %}
         <div class="col">
           <div class="card h-100 shadow-sm">
 
-            <!-- Card header: order meta + timer colour -->
+            {# ===== Card header: colour based on queue time ===== #}
             <div class="card-header d-flex justify-content-between align-items-center
-                        bg-{{ order.time_class|default:'secondary' }} bg-gradient text-white">
+                        bg-{{ order.queue_level|default:'secondary' }} bg-gradient text-white">
 
               <div>
                 <strong><i class="fas fa-receipt"></i> Order #{{ order.number }}</strong>
@@ -49,18 +48,20 @@
               </div>
 
               <div class="text-end">
+                {# Created time badge (neutral) #}
                 <span class="badge bg-light text-dark mb-1">
-                  <i class="fas fa-clock me-1"></i>{{ order.created_at|date:"M d, H:i" }}
+                  <i class="fas fa-clock"></i>
+                  {{ order.created_local|default:order.created_at|date:"M d, H:i" }}
                 </span>
-                <div>
-                  <span class="badge bg-{{ order.time_class|default:'secondary' }} text-white">
-                    {{ order.minutes_in_queue|default:0 }} min in queue
-                  </span>
-                </div>
+                <br>
+                {# Queue timer badge (same colour as header) #}
+                <span class="badge bg-{{ order.queue_level|default:'secondary' }} mt-1">
+                  {{ order.minutes_in_queue }} min in queue
+                </span>
               </div>
             </div>
 
-            <!-- Card body: items + notes -->
+            {# ===== Card body: items + notes ===== #}
             <div class="card-body bg-light">
               <h6 class="text-primary mb-2">
                 <i class="fas fa-utensils"></i> Items
@@ -77,20 +78,11 @@
                       </span>
                     </div>
 
-                    {# Cooking preference icons #}
+                    {# Cooking preference (plain text instead of confusing emojis) #}
                     {% if item.cooking_preference and item.cooking_preference != 'none' %}
                       <small class="text-muted d-block">
-                        {% if item.cooking_preference == 'rare' %}
-                          <span title="Rare">🔴 Rare</span>
-                        {% elif item.cooking_preference == 'medium' %}
-                          <span title="Medium">🟠 Medium</span>
-                        {% elif item.cooking_preference == 'medium_well' %}
-                          <span title="Medium Well">🟡 Medium Well</span>
-                        {% elif item.cooking_preference == 'well_done' %}
-                          <span title="Well Done">🟤 Well Done</span>
-                        {% else %}
-                          <i class="fas fa-fire"></i> {{ item.get_cooking_preference_display }}
-                        {% endif %}
+                        <i class="fas fa-fire-alt"></i>
+                        {{ item.get_cooking_preference_display }}
                       </small>
                     {% endif %}
 
@@ -112,36 +104,38 @@
               {% endif %}
             </div>
 
-            <!-- Card footer: status + actions -->
+            {# ===== Card footer: status badge + actions ===== #}
             <div class="card-footer d-flex justify-content-between align-items-center bg-white">
               <span class="badge
-                {% if status_text == 'Order Received' %} bg-warning text-dark
-                {% elif status_text == 'Preparing' %} bg-primary
-                {% elif status_text == 'Ready to Serve' %} bg-success
+                {% if order.status == 'Order Received' %} bg-warning text-dark
+                {% elif order.status == 'Preparing' %} bg-primary
+                {% elif order.status == 'Ready to Serve' %} bg-success
                 {% else %} bg-secondary
                 {% endif %}
               ">
-                {{ status_text }}
+                {{ order.status }}
               </span>
 
               <div class="btn-group btn-group-sm" role="group">
-                {% if status_text == 'Order Received' %}
-                  <form method="post" action="{% url 'orders:mark_in_progress' order.pk %}">
+                {# Chef only moves: Order Received -> Preparing -> Ready to Serve #}
+                {% if order.status == 'Order Received' %}
+                  <form method="post" action="{% url 'dashboard:mark_in_progress' order.pk %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-outline-primary">
                       <i class="fas fa-fire"></i> In Progress
                     </button>
                   </form>
-                {% elif status_text == 'Preparing' %}
-                  <form method="post" action="{% url 'orders:mark_ready' order.pk %}">
+
+                {% elif order.status == 'Preparing' %}
+                  <form method="post" action="{% url 'dashboard:mark_ready' order.pk %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-outline-success">
-                      <i class="fas fa-check"></i> Ready
+                      <i class="fas fa-check"></i> Ready to Serve
                     </button>
                   </form>
-                {% elif status_text == 'Ready to Serve' %}
-                  {# Chef only reminds waiter here, no Served button #}
-                  <form method="post" action="{% url 'orders:remind_waiter' order.pk %}">
+
+                {% elif order.status == 'Ready to Serve' %}
+                  <form method="post" action="{% url 'dashboard:remind_waiter' order.pk %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-outline-warning">
                       <i class="fas fa-bell"></i> Remind Waiter
@@ -153,7 +147,6 @@
 
           </div>
         </div>
-        {% endwith %}
       {% endfor %}
     </div>
   {% else %}
