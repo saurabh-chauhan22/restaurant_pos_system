@@ -1,139 +1,160 @@
-{% extends 'base.html' %}
+{# templates/cook_gui.html #}
+{% extends "base.html" %}
 {% load static %}
 
-{% block title %}Orders Page - Restaurant Management System{% endblock %}
+{% block title %}Kitchen Orders - Restaurant Management System{% endblock %}
 
 {% block content %}
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cook Menu</title>
-    <style>
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            margin: 20px;
-            background-color: black;
-            color: white;
-        }
+<div class="container-fluid">
 
-        /* Top Bar */
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 20px;
-            background-color: #111;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
+  <!-- Header -->
+  <div class="bg-dark bg-gradient text-white text-center p-4 mb-4 rounded-3 shadow">
+    <h1 class="display-5 fw-bold">
+      <i class="fas fa-utensils"></i> Kitchen Order Board
+    </h1>
+    <p class="lead mb-0">
+      View and update all active kitchen orders
+    </p>
+  </div>
 
-        .welcome-text {
-            font-size: 18px;
-            font-weight: bold;
-        }
+  <!-- Flash messages -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
 
-        .logout-btn {
-            background-color: crimson;
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-        }
+  {% if orders %}
+    <!-- Orders grid -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+      {% for order in orders %}
+        <div class="col">
+          <div class="card h-100 shadow-sm">
 
-        .logout-btn:hover {
-            background-color: darkred;
-        }
+            {# ===== Card header: colour based on queue time ===== #}
+            <div class="card-header d-flex justify-content-between align-items-center
+                        bg-{{ order.queue_level|default:'secondary' }} bg-gradient text-white">
 
-        .grid-table {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            grid-template-rows: repeat(2, 200px);
-            gap: 10px;
-        }
+              <div>
+                <strong><i class="fas fa-receipt"></i> Order #{{ order.number }}</strong>
+                {% if order.table %}
+                  <span class="badge bg-dark ms-2">
+                    <i class="fas fa-chair"></i> Table {{ order.table.pk }}
+                  </span>
+                {% endif %}
+              </div>
 
-        .grid-item {
-            border: 2px solid white;
-            border-radius: 8px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background-color: #1a1a1a;
-        }
+              <div class="text-end">
+                {# Created time badge (neutral) #}
+                <span class="badge bg-light text-dark mb-1">
+                  <i class="fas fa-clock"></i>
+                  {{ order.created_local|default:order.created_at|date:"M d, H:i" }}
+                </span>
+                <br>
+                {# Queue timer badge (same colour as header) #}
+                <span class="badge bg-{{ order.queue_level|default:'secondary' }} mt-1">
+                  {{ order.minutes_in_queue }} min in queue
+                </span>
+              </div>
+            </div>
 
-        button {
-            margin-top: 20px;
-            padding: 10px 20px;
-            font-size: 16px;
-            border: none;
-            border-radius: 6px;
-            color: white;
-            background-color: crimson;
-            cursor: pointer;
-        }
+            {# ===== Card body: items + notes ===== #}
+            <div class="card-body bg-light">
+              <h6 class="text-primary mb-2">
+                <i class="fas fa-utensils"></i> Items
+              </h6>
+              <ul class="list-group list-group-flush mb-3">
+                {% for item in order.items.all %}
+                  <li class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                      <span>
+                        <strong>{{ item.quantity }}×</strong> {{ item.menu_item.name }}
+                      </span>
+                      <span class="text-success fw-semibold">
+                        ${{ item.total_price }}
+                      </span>
+                    </div>
 
-        button:hover {
-            background-color: darkred;
-        }
-    </style>
-</head>
-<body>
+                    {# Cooking preference (plain text instead of confusing emojis) #}
+                    {% if item.cooking_preference and item.cooking_preference != 'none' %}
+                      <small class="text-muted d-block">
+                        <i class="fas fa-fire-alt"></i>
+                        {{ item.get_cooking_preference_display }}
+                      </small>
+                    {% endif %}
 
-    <!-- ✅ Top bar -->
-<!--    <div class="top-bar">-->
-<!--        <div class="welcome-text">Welcome, {{ request.user.username }}</div>-->
-<!--        <form method="post" action="{% url 'auth:logout' %}">-->
-<!--            {% csrf_token %}-->
-<!--            <button type="submit" class="logout-btn">Logout</button>-->
-<!--        </form>-->
-<!--    </div>-->
+                    {% if item.special_instructions %}
+                      <small class="text-muted d-block">
+                        <i class="fas fa-comment"></i>
+                        {{ item.special_instructions }}
+                      </small>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
 
-    <h1>Cook Page</h1>
+              {% if order.notes %}
+                <div class="alert alert-info mb-0">
+                  <i class="fas fa-sticky-note"></i>
+                  <strong>Notes:</strong> {{ order.notes }}
+                </div>
+              {% endif %}
+            </div>
 
-    <div class="grid-table">
-        <div class="grid-item"></div>
-        <div class="grid-item"></div>
-        <div class="grid-item"></div>
-        <div class="grid-item"></div>
-        <div class="grid-item"></div>
-        <div class="grid-item"></div>
-        <div class="grid-item"></div>
-        <div class="grid-item"></div>
-        <div class="grid-item"></div>
-        <div class="grid-item"></div>
+            {# ===== Card footer: status badge + actions ===== #}
+            <div class="card-footer d-flex justify-content-between align-items-center bg-white">
+              <span class="badge
+                {% if order.status == 'Order Received' %} bg-warning text-dark
+                {% elif order.status == 'Preparing' %} bg-primary
+                {% elif order.status == 'Ready to Serve' %} bg-success
+                {% else %} bg-secondary
+                {% endif %}
+              ">
+                {{ order.status }}
+              </span>
+
+              <div class="btn-group btn-group-sm" role="group">
+                {# Chef only moves: Order Received -> Preparing -> Ready to Serve #}
+                {% if order.status == 'Order Received' %}
+                  <form method="post" action="{% url 'dashboard:mark_in_progress' order.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-primary">
+                      <i class="fas fa-fire"></i> In Progress
+                    </button>
+                  </form>
+
+                {% elif order.status == 'Preparing' %}
+                  <form method="post" action="{% url 'dashboard:mark_ready' order.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-success">
+                      <i class="fas fa-check"></i> Ready to Serve
+                    </button>
+                  </form>
+
+                {% elif order.status == 'Ready to Serve' %}
+                  <form method="post" action="{% url 'dashboard:remind_waiter' order.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-warning">
+                      <i class="fas fa-bell"></i> Remind Waiter
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      {% endfor %}
     </div>
+  {% else %}
+    <div class="alert alert-info text-center" role="alert">
+      <i class="fas fa-info-circle fa-2x mb-2"></i>
+      <p class="mb-0 fs-5">No active kitchen orders right now.</p>
+    </div>
+  {% endif %}
 
-    <button onclick="addOrder()">Add Order</button>
-    <button onclick="bumpOrder()">Bump Order</button>
-    {% endblock %}
-
-    {% block extra_js %}
-    <script>
-        let currentIndex = 0;
-        const gridItems = document.querySelectorAll('.grid-item');
-
-        function addOrder() {
-            if (currentIndex < gridItems.length) {
-                gridItems[currentIndex].innerText = "Order #" + (currentIndex + 1) + " — Order Information";
-                currentIndex++;
-            } else {
-                alert("All slots are full");
-            }
-        }
-
-        function bumpOrder() {
-            if (currentIndex === 0) {
-                alert("No orders to bump");
-            } else {
-                for (let newIndex = 0; newIndex < currentIndex - 1; newIndex++) {
-                    gridItems[newIndex].innerText = gridItems[newIndex + 1].innerText;
-                }
-                gridItems[currentIndex - 1].innerText = "";
-                currentIndex--;
-            }
-        }
-    </script>
-    {% endblock %}
-</body>
-</html>
+</div>
+{% endblock %}

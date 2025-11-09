@@ -11,9 +11,11 @@
     </h1>
     <p class="lead mb-0">Welcome, {{ request.user.username }} | Manage orders and serve customers</p>
 </div>
+
 <a href="{% url 'dashboard:waiter_orders' %}" class="btn btn-primary mb-3">
     <i class="fas fa-clipboard-list"></i> View Orders
 </a>
+
 <!-- Messages -->
 {% if messages %}
     {% for message in messages %}
@@ -23,7 +25,6 @@
         </div>
     {% endfor %}
 {% endif %}
-
 
 <!-- New Order Form -->
 <div class="card shadow-lg mb-4">
@@ -97,7 +98,8 @@
                     <div class="alert alert-info" role="alert">
                         <i class="fas fa-info-circle"></i>
                         <small>
-                            <strong>Tip:</strong> Use "Add Menu Item" to add more forms (page will refresh). Check "Remove" and submit to delete items. "Clear All Items" resets to one empty form.
+                            <strong>Tip:</strong> Use "Add Menu Item" to add more forms (page will refresh). 
+                            Check "Remove" and submit to delete items. "Clear All Items" resets to one empty form.
                         </small>
                     </div>
                 </div>
@@ -116,4 +118,73 @@
     </div>
 </div>
 
+<!-- Toast container for Ready-to-Serve popups -->
+<div id="ready-toast-container" class="position-fixed top-0 end-0 p-3" style="z-index: 1080;"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ===== Shared toast helper =====
+  function showReadyToast(order) {
+      const container = document.getElementById('ready-toast-container');
+      const id = 'ready-toast-' + order.id + '-' + Date.now();
+
+      const tableInfo = order.table ? ` at Table ${order.table}` : '';
+      const html = `
+        <div id="${id}" class="toast align-items-center text-white bg-success border-0 mb-2" role="alert"
+             aria-live="assertive" aria-atomic="true">
+          <div class="d-flex">
+            <div class="toast-body">
+              <i class="fas fa-bell"></i>
+              Order #${order.number}${tableInfo} is <strong>Ready to Serve</strong>.
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast" aria-label="Close"></button>
+          </div>
+        </div>
+      `;
+      container.insertAdjacentHTML('beforeend', html);
+      const toastEl = document.getElementById(id);
+      const toast = new bootstrap.Toast(toastEl, {delay: 5000});
+      toast.show();
+      toastEl.addEventListener('hidden.bs.toast', function () {
+          toastEl.remove();
+      });
+  }
+
+  // ===== Poll the waiter_ready_feed endpoint =====
+  const seenReadyOrders = new Set();
+
+  async function pollReadyOrders() {
+      try {
+          const response = await fetch("{% url 'dashboard:waiter_ready_feed' %}");
+          if (!response.ok) throw new Error("Network response was not ok");
+          const data = await response.json();
+
+          const currentIds = new Set();
+
+          (data.orders || []).forEach(order => {
+              currentIds.add(order.id);
+              if (!seenReadyOrders.has(order.id)) {
+                  seenReadyOrders.add(order.id);
+                  showReadyToast(order);
+              }
+          });
+
+          // Clean up orders that are no longer READY_TO_SERVE (served, etc.)
+          for (const id of Array.from(seenReadyOrders)) {
+              if (!currentIds.has(id)) {
+                  seenReadyOrders.delete(id);
+              }
+          }
+      } catch (e) {
+          console.error("Error polling ready orders:", e);
+      } finally {
+          setTimeout(pollReadyOrders, 5000);  // poll every 5 seconds
+      }
+  }
+
+  document.addEventListener("DOMContentLoaded", pollReadyOrders);
+</script>
 {% endblock %}
