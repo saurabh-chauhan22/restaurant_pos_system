@@ -18,6 +18,7 @@ from .views import (
     InventoryUpdateView,
     InventoryDeleteView,
     WaiterOrdersView,
+    owner_dashboard,
 )
 
 # ⬇️ import the chef views from dashboard/views/chef_view.py
@@ -42,6 +43,9 @@ urlpatterns = [
     path("manager/orders/", ManagerOrdersView.as_view(), name="manager_orders_view"),
     path("manager/inventory/", ManagerInventoryView.as_view(), name="manager_inventory"),
     path("manager/logs/", ManagerLogsView.as_view(), name="manager_logs_view"),
+
+    # Owner dashboard
+    path("owner/", owner_dashboard, name="owner_dashboard"),
 
     # Menu item CRUD
     path("manager/menu/add/", MenuItemCreateView.as_view(), name="menu_item_add"),
