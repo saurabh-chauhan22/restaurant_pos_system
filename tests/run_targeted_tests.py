@@ -16,8 +16,15 @@ TEST_TARGETS = [
 
 PYTEST_CMD = [sys.executable, "-m", "pytest"] + [str(target) for target in TEST_TARGETS]
 
-try:
-    completed = subprocess.run(PYTEST_CMD, cwd=ROOT, check=False)
-    sys.exit(completed.returncode)
-except KeyboardInterrupt:
-    sys.exit(130)
+
+def main():
+    """Run the targeted tests."""
+    try:
+        completed = subprocess.run(PYTEST_CMD, cwd=ROOT, check=False)
+        sys.exit(completed.returncode)
+    except KeyboardInterrupt:
+        sys.exit(130)
+
+
+if __name__ == "__main__":
+    main()
