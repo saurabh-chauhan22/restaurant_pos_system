@@ -12,5 +12,8 @@ psycopg2-binary>=2.9,<3.0
 requests>=2.28,<3.0
 django-bootstrap5>=23.0,<26.0
 django-debug-toolbar>=4.0,<5.0
-django-crispy-bootstrap5==2025.6
+crispy-bootstrap5>=2024.2
 django-role-permissions==3.2.0
+selenium>=4.15,<5.0
+webdriver-manager>=4.0,<5.0
+factory-boy>=3.3,<4.0

@@ -6,3 +6,4 @@ from .manager_view import ManagerStaffView, ManagerOrdersView, ManagerLogsView, 
         MenuItemDeleteView, InventoryCreateView, InventoryUpdateView, InventoryDeleteView
         
 from .waiter_view import WaiterOrdersView
+from .owner_view import owner_dashboard
