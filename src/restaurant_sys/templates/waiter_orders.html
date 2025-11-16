@@ -1,189 +1,174 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Waiter Orders - Restaurant Management System{% endblock %}
+{% block title %}Orders — Restaurant Management System{% endblock %}
+
+{% block page_hero %}
+<div class="page-hero">
+  <h1 class="display-5"><i class="fas fa-clipboard-list me-2"></i>Order Management</h1>
+  <p class="lead mb-0">View active orders, mark served, and review history</p>
+</div>
+{% endblock %}
 
 {% block content %}
-<!-- Waiter Orders Header -->
-<div class="bg-dark bg-gradient text-white text-center p-4 mb-4 rounded-3 shadow">
-    <h1 class="display-4 fw-bold">
-        <i class="fas fa-clipboard-list"></i> Order Management
-    </h1>
-    <p class="lead mb-0">Welcome, {{ request.user.username }} | View and manage all active orders</p>
-</div>
+<div class="container">
 
-<!-- Back Button -->
-<div class="mb-3">
-    <a href="{% url 'dashboard:waiter_view' %}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> Back to Order Creation
+  <!-- Back -->
+  <div class="mb-3">
+    <a href="{% url 'dashboard:waiter_view' %}" class="btn btn-outline-secondary btn-pill">
+      <i class="fas fa-arrow-left me-1"></i> Back to Order Creation
     </a>
-</div>
+  </div>
 
-<!-- Success Message Toast Container -->
-<div id="toast-container" class="position-fixed top-0 end-0 p-3" style="z-index: 11"></div>
-
-<!-- Messages -->
-{% if messages %}
+  <!-- Messages -->
+  {% if messages %}
     {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
     {% endfor %}
-{% endif %}
+  {% endif %}
 
-<!-- Tables Grid -->
-<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+  <!-- Grid of tables -->
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     {% for table_data in tables_with_orders %}
     <div class="col">
-        <div class="card shadow-lg h-100 {% if table_data.has_orders %}border-primary{% else %}border-secondary{% endif %}">
-            <!-- Table Header -->
-            <div class="card-header {% if table_data.has_orders %}bg-primary{% else %}bg-secondary{% endif %} text-white d-flex justify-content-between align-items-center">
-                <h4 class="mb-0">
-                    <i class="fas fa-chair"></i> Table {{ table_data.table.pk }}
-                </h4>
-
-                <div class="text-end">
-                    <!-- Subtotal -> Payments page for this table -->
-                    <div class="mb-1">
-                        <a href="{% url 'payments' %}?table={{ table_data.table.pk }}"
-                           class="btn btn-sm btn-light fw-semibold">
-                            Pay Subtotal: ${{ table_data.subtotal|floatformat:2 }}
-                        </a>
-                    </div>
-
-                    {% if table_data.has_orders %}
-                        <span class="badge bg-warning text-dark">
-                            {{ table_data.orders.count }} Active Order{{ table_data.orders.count|pluralize }}
-                        </span>
-                    {% endif %}
-                </div>
+      <div class="card shadow-sm h-100 {% if table_data.has_orders %}border-primary{% else %}border-0{% endif %}">
+        <!-- Header -->
+        <div class="card-header d-flex justify-content-between align-items-center
+                    {% if table_data.has_orders %}bg-primary{% else %}bg-secondary{% endif %} text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-chair me-2"></i>Table {{ table_data.table.pk }}
+          </h5>
+          <div class="text-end">
+            <div class="mb-1">
+              <a href="{% url 'payments' %}?table={{ table_data.table.pk }}"
+                 class="btn btn-sm btn-light btn-pill fw-semibold">
+                <i class="fas fa-credit-card me-1"></i>
+                Pay Subtotal: ${{ table_data.subtotal|floatformat:2 }}
+              </a>
             </div>
-            
-            <!-- Table Body -->
-            <div class="card-body bg-light">
-                {% if table_data.has_orders %}
-                    <!-- Active Orders for this Table -->
-                    {% for order in table_data.orders %}
-                        {% include "partials/order_card.html" with order=order status_choices=status_choices %}
-                    {% endfor %}
-                {% else %}
-                    <!-- Empty State (no ACTIVE orders) -->
-                    <div class="text-center py-4">
-                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
-                        <p class="text-muted fs-5">No active orders</p>
-                    </div>
-                {% endif %}
-
-                <!-- Previous (served) orders: same list as before, but each row has a dropdown for items -->
-                {% if table_data.previous_orders %}
-                    <hr class="my-3">
-
-                    <div class="d-flex align-items-center mb-2">
-                        <i class="fas fa-history me-2 text-secondary"></i>
-                        <h6 class="mb-0 text-secondary">Previous Orders (served)</h6>
-                    </div>
-
-                    <div class="list-group small">
-                        {% for prev in table_data.previous_orders %}
-                            <div class="list-group-item p-0">
-                                <!-- Summary row is a button that toggles its own collapse -->
-                                <button class="btn btn-link w-100 text-start d-flex justify-content-between align-items-center px-3 py-2"
-                                        type="button"
-                                        data-bs-toggle="collapse"
-                                        data-bs-target="#prev-items-{{ prev.pk }}"
-                                        aria-expanded="false"
-                                        aria-controls="prev-items-{{ prev.pk }}">
-                                    <span>
-                                        <span class="fw-semibold">#{{ prev.number }}</span>
-                                        <span class="text-muted">— {{ prev.created_at|date:"M d, H:i" }}</span>
-                                    </span>
-                                    <span class="fw-semibold">
-                                        ${{ prev.total_cost|floatformat:2 }}
-                                        <i class="fas fa-chevron-down ms-2 small text-muted"></i>
-                                    </span>
-                                </button>
-
-                                <!-- Items for this previous order -->
-                                <div class="collapse border-top" id="prev-items-{{ prev.pk }}">
-                                    <ul class="list-group list-group-flush small">
-                                        {% for item in prev.items.all %}
-                                            <li class="list-group-item d-flex justify-content-between">
-                                                <span>
-                                                    <strong>{{ item.quantity }}×</strong> {{ item.menu_item.name }}
-                                                    {% if item.cooking_preference and item.cooking_preference != 'none' %}
-                                                        <small class="text-muted">
-                                                            — {{ item.get_cooking_preference_display }}
-                                                        </small>
-                                                    {% endif %}
-                                                    {% if item.special_instructions %}
-                                                        <small class="text-muted">
-                                                            — {{ item.special_instructions }}
-                                                        </small>
-                                                    {% endif %}
-                                                </span>
-                                                <span class="text-muted">
-                                                    ${{ item.total_price|floatformat:2 }}
-                                                </span>
-                                            </li>
-                                        {% endfor %}
-                                    </ul>
-                                </div>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
-            </div>
+            {% if table_data.has_orders %}
+              <span class="badge bg-warning text-dark">{{ table_data.orders.count }} Active Order{{ table_data.orders.count|pluralize }}</span>
+            {% endif %}
+          </div>
         </div>
+
+        <!-- Body -->
+        <div class="card-body bg-light">
+          {% if table_data.has_orders %}
+            {% for order in table_data.orders %}
+              {% include "partials/order_card.html" with order=order status_choices=status_choices %}
+            {% endfor %}
+          {% else %}
+            <div class="text-center py-4">
+              <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+              <p class="text-muted fs-5">No active orders</p>
+            </div>
+          {% endif %}
+
+          {% if table_data.previous_orders %}
+            <hr class="my-3">
+            <div class="d-flex align-items-center mb-2">
+              <i class="fas fa-history me-2 text-secondary"></i>
+              <h6 class="mb-0 text-secondary">Previous Orders (served)</h6>
+            </div>
+
+            <div class="list-group small">
+              {% for prev in table_data.previous_orders %}
+                <div class="list-group-item p-0">
+                  <!-- toggler -->
+                  <button class="btn btn-link w-100 text-start d-flex justify-content-between align-items-center px-3 py-2 prev-toggle"
+                          type="button"
+                          data-bs-toggle="collapse"
+                          data-bs-target="#prev-items-{{ prev.pk }}"
+                          aria-expanded="false"
+                          aria-controls="prev-items-{{ prev.pk }}">
+                    <span>
+                      <span class="fw-semibold">#{{ prev.number }}</span>
+                      <span class="text-muted">— {{ prev.created_at|date:"M d, H:i" }}</span>
+                    </span>
+                    <span class="fw-semibold">
+                      ${{ prev.total_cost|floatformat:2 }}
+                      <i class="fas fa-chevron-down ms-2 small text-muted"></i>
+                    </span>
+                  </button>
+
+                  <!-- items -->
+                  <div class="collapse border-top" id="prev-items-{{ prev.pk }}">
+                    <ul class="list-group list-group-flush small">
+                      {% for item in prev.items.all %}
+                        <li class="list-group-item d-flex justify-content-between">
+                          <span>
+                            <strong>{{ item.quantity }}×</strong> {{ item.menu_item.name }}
+                            {% if item.cooking_preference and item.cooking_preference != 'none' %}
+                              <small class="text-muted"> — {{ item.get_cooking_preference_display }}</small>
+                            {% endif %}
+                            {% if item.special_instructions %}
+                              <small class="text-muted"> — {{ item.special_instructions }}</small>
+                            {% endif %}
+                          </span>
+                          <span class="text-muted">${{ item.total_price|floatformat:2 }}</span>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
     </div>
     {% endfor %}
+  </div>
+
+  {% if not tables_with_orders %}
+    <div class="alert alert-warning text-center mt-4" role="alert">
+      <i class="fas fa-exclamation-triangle fa-lg me-1"></i>
+      No tables found. Please contact the manager to set up tables.
+    </div>
+  {% endif %}
 </div>
 
-<!-- Empty state if no tables exist -->
-{% if not tables_with_orders %}
-<div class="alert alert-warning text-center" role="alert">
-    <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
-    <h4>No tables found</h4>
-    <p>Please contact the manager to set up tables.</p>
-</div>
-{% endif %}
-
+<!-- Toast container used when HTMX returns HX-Trigger -->
+<div id="toast-container" class="position-fixed top-0 end-0 p-3" style="z-index:11"></div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    // Listen for HTMX showMessage trigger (used when status changes)
-    document.body.addEventListener('showMessage', function(evt) {
-        const message = evt.detail.value;
-        showToast(message);
-    });
-    
-    // Toast notification function
-    function showToast(message) {
-        const toastContainer = document.getElementById('toast-container');
-        const toastId = 'toast-' + Date.now();
-        
-        const toastHTML = `
-            <div id="${toastId}" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
-                <div class="d-flex">
-                    <div class="toast-body">
-                        <i class="fas fa-check-circle"></i> ${message}
-                    </div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-                </div>
-            </div>
-        `;
-        
-        toastContainer.insertAdjacentHTML('beforeend', toastHTML);
-        
-        const toastElement = document.getElementById(toastId);
-        const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
-        toast.show();
-        
-        // Remove toast element after it's hidden
-        toastElement.addEventListener('hidden.bs.toast', function() {
-            toastElement.remove();
-        });
-    }
+  // Rotate chevron on collapse show/hide
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.prev-toggle');
+    if (!btn) return;
+    const icon = btn.querySelector('.fa-chevron-down');
+    const target = document.querySelector(btn.getAttribute('data-bs-target'));
+    if (!icon || !target) return;
+
+    const onShown = () => icon.style.transform = 'rotate(180deg)';
+    const onHidden = () => icon.style.transform = '';
+
+    target.addEventListener('shown.bs.collapse', onShown, { once: true });
+    target.addEventListener('hidden.bs.collapse', onHidden, { once: true });
+  });
+
+  // Toast helper used by HTMX updates (Save status)
+  document.body.addEventListener('showMessage', function(evt) {
+    const msg = evt.detail.value || 'Updated';
+    const c = document.getElementById('toast-container');
+    const id = 'toast-' + Date.now();
+    c.insertAdjacentHTML('beforeend', `
+      <div id="${id}" class="toast align-items-center text-white bg-success border-0" role="alert">
+        <div class="d-flex">
+          <div class="toast-body"><i class="fas fa-check-circle me-1"></i>${msg}</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+      </div>
+    `);
+    const el = document.getElementById(id);
+    (new bootstrap.Toast(el, { delay: 2500 })).show();
+    el.addEventListener('hidden.bs.toast', () => el.remove());
+  });
 </script>
 {% endblock %}

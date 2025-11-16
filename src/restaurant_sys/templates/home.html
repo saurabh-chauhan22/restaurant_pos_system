@@ -1,103 +1,125 @@
 {% extends "base.html" %}
+{% load permission_tags %}
 
-{% block title %}Home - Restaurant Management System{% endblock %}
+{% block title %}Home — Restaurant Management System{% endblock %}
+
+{% block page_hero %}
+<div class="page-hero">
+  <h1 class="display-5"><i class="fas fa-utensils"></i> Restaurant Management System</h1>
+  <p class="lead mb-0">Streamline daily operations across host, kitchen, waiter, and payments</p>
+</div>
+{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="home-hero text-center">
-        <h1 class="display-4">Welcome to Restaurant Management System</h1>
-        <p class="lead">Streamline your restaurant operations with our comprehensive management solution</p>
-        <div class="row mt-5">
-            <div class="col-md-3 col-sm-6 mb-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center">
-                        <i class="fas fa-users fa-3x text-primary mb-3"></i>
-                        <h5 class="card-title">Host Management</h5>
-                        <p class="card-text">Manage table assignments and customer seating efficiently.</p>
-                        <a href="{% url 'dashboard:host_view' %}" class="btn btn-primary">Go to Host</a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6 mb-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center">
-                        <i class="fas fa-utensils fa-3x text-success mb-3"></i>
-                        <h5 class="card-title">Menu Management</h5>
-                        <p class="card-text">Organize and manage your restaurant menu items.</p>
-                        <a href="{% url 'dashboard:waiter_view' %}" class="btn btn-success">View Menu</a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6 mb-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center">
-                        <i class="fas fa-clipboard-list fa-3x text-warning mb-3"></i>
-                        <h5 class="card-title">Order Management</h5>
-                        <p class="card-text">Track and manage customer orders in real-time.</p>
-                        <a href="{% url 'orders' %}" class="btn btn-warning">View Orders</a>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 col-sm-6 mb-4">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body text-center">
-                        <i class="fas fa-credit-card fa-3x text-info mb-3"></i>
-                        <h5 class="card-title">Payment Processing</h5>
-                        <p class="card-text">Handle payments and generate receipts seamlessly.</p>
-                        <a href="{% url 'payments' %}" class="btn btn-info">View Payments</a>
-                    </div>
-                </div>
-            </div>
+<div class="container">
+  <!-- Quick app entry cards -->
+  <div class="row g-4">
+    <!-- Host -->
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card h-100 shadow-sm card-clean">
+        <div class="card-body text-center">
+          <i class="fas fa-users fa-3x text-primary mb-3"></i>
+          <h5 class="card-title mb-2">Host Management</h5>
+          <p class="text-muted small mb-3">Manage table assignments and customer seating efficiently.</p>
+          <a href="{% url 'dashboard:host_view' %}" class="btn btn-primary btn-pill w-100">
+            Go to Host
+          </a>
         </div>
+      </div>
     </div>
-    
-    <div class="row mt-5">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">Quick Stats</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row text-center">
-                        <div class="col-4">
-                            <h3 class="text-primary">8</h3>
-                            <small class="text-muted">Total Tables</small>
-                        </div>
-                        <div class="col-4">
-                            <h3 class="text-success">5</h3>
-                            <small class="text-muted">Available</small>
-                        </div>
-                        <div class="col-4">
-                            <h3 class="text-warning">3</h3>
-                            <small class="text-muted">Occupied</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
+
+    <!-- Waiter / Menu -->
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card h-100 shadow-sm card-clean">
+        <div class="card-body text-center">
+          <i class="fas fa-utensils fa-3x text-success mb-3"></i>
+          <h5 class="card-title mb-2">Menu & Orders</h5>
+          <p class="text-muted small mb-3">Create orders and manage items at the table.</p>
+          <a href="{% url 'dashboard:waiter_view' %}" class="btn btn-success btn-pill w-100">
+            Open Waiter View
+          </a>
         </div>
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0">Recent Activity</h5>
-                </div>
-                <div class="card-body">
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            Table 2 seated
-                            <span class="badge bg-primary rounded-pill">2 min ago</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            Table 5 ready
-                            <span class="badge bg-primary rounded-pill">5 min ago</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            New order received
-                            <span class="badge bg-primary rounded-pill">8 min ago</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+      </div>
     </div>
+
+    <!-- Kitchen Orders (Chef) -->
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card h-100 shadow-sm card-clean">
+        <div class="card-body text-center">
+          <i class="fas fa-clipboard-list fa-3x text-warning mb-3"></i>
+          <h5 class="card-title mb-2">Kitchen Orders</h5>
+          <p class="text-muted small mb-3">Track and update kitchen order status in real-time.</p>
+          <a href="{% url 'dashboard:kitchen_board' %}" class="btn btn-warning btn-pill w-100">
+            View Kitchen Board
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payments -->
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card h-100 shadow-sm card-clean">
+        <div class="card-body text-center">
+          <i class="fas fa-credit-card fa-3x text-info mb-3"></i>
+          <h5 class="card-title mb-2">Payments</h5>
+          <p class="text-muted small mb-3">Process bills and generate receipts seamlessly.</p>
+          <a href="{% url 'payments' %}" class="btn btn-info btn-pill w-100 text-white">
+            Go to Payments
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secondary row -->
+  <div class="row g-4 mt-1">
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Quick Stats</h5>
+        </div>
+        <div class="card-body">
+          <div class="row text-center">
+            <div class="col-4">
+              <h3 class="text-primary mb-0">8</h3>
+              <small class="text-muted">Total Tables</small>
+            </div>
+            <div class="col-4">
+              <h3 class="text-success mb-0">5</h3>
+              <small class="text-muted">Available</small>
+            </div>
+            <div class="col-4">
+              <h3 class="text-warning mb-0">3</h3>
+              <small class="text-muted">Occupied</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Recent Activity</h5>
+        </div>
+        <div class="card-body">
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              Table 2 seated
+              <span class="badge bg-primary rounded-pill">2 min ago</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              Table 5 ready
+              <span class="badge bg-primary rounded-pill">5 min ago</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              New order received
+              <span class="badge bg-primary rounded-pill">8 min ago</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}
