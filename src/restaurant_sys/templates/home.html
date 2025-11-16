@@ -8,7 +8,17 @@
         <h1 class="display-4">Welcome to Restaurant Management System</h1>
         <p class="lead">Streamline your restaurant operations with our comprehensive management solution</p>
         <div class="row mt-5">
-            <div class="col-md-3 col-sm-6 mb-4">
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="card h-100 shadow-sm border-warning">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-3x text-warning mb-3"></i>
+                        <h5 class="card-title">Owner Dashboard</h5>
+                        <p class="card-text">View business analytics, revenue metrics, and operations KPIs.</p>
+                        <a href="{% url 'dashboard:owner_dashboard' %}" class="btn btn-warning">Go to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                 <div class="card h-100 shadow-sm">
                     <div class="card-body text-center">
                         <i class="fas fa-users fa-3x text-primary mb-3"></i>
@@ -18,7 +28,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6 mb-4">
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                 <div class="card h-100 shadow-sm">
                     <div class="card-body text-center">
                         <i class="fas fa-utensils fa-3x text-success mb-3"></i>
@@ -28,23 +38,23 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6 mb-4">
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                 <div class="card h-100 shadow-sm">
                     <div class="card-body text-center">
-                        <i class="fas fa-clipboard-list fa-3x text-warning mb-3"></i>
+                        <i class="fas fa-clipboard-list fa-3x text-info mb-3"></i>
                         <h5 class="card-title">Order Management</h5>
                         <p class="card-text">Track and manage customer orders in real-time.</p>
-                        <a href="{% url 'orders' %}" class="btn btn-warning">View Orders</a>
+                        <a href="{% url 'dashboard:waiter_orders' %}" class="btn btn-info">View Orders</a>
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 col-sm-6 mb-4">
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                 <div class="card h-100 shadow-sm">
                     <div class="card-body text-center">
-                        <i class="fas fa-credit-card fa-3x text-info mb-3"></i>
+                        <i class="fas fa-credit-card fa-3x text-secondary mb-3"></i>
                         <h5 class="card-title">Payment Processing</h5>
                         <p class="card-text">Handle payments and generate receipts seamlessly.</p>
-                        <a href="{% url 'payments' %}" class="btn btn-info">View Payments</a>
+                        <a href="#" class="btn btn-secondary disabled">View Payments</a>
                     </div>
                 </div>
             </div>
