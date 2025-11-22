@@ -16,7 +16,6 @@ from dashboard.tables import InventoryTable
 __all__ = [
     "ManagerView",
     "ManagerStaffView", 
-    "ManagerOrdersView",
     "ManagerLogsView",
     "ManagerMenuView",
     "ManagerInventoryView",
@@ -31,10 +30,6 @@ __all__ = [
 class ManagerStaffView(TemplateView):
     template_name = "manager_gui/manager_staff.html"
     success_url = reverse_lazy("manager_staff")
-
-class ManagerOrdersView(TemplateView):
-    template_name = "manager_gui/manager_order.html"
-    success_url = reverse_lazy("manager_order")
 
 class ManagerLogsView(TemplateView):
     template_name = "manager_gui/manager_logs.html"
