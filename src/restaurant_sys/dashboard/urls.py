@@ -7,7 +7,7 @@ from .views import (
     HostView,
     WaiterView,
     ManagerStaffView,
-    ManagerOrdersView,
+    WaiterOrdersView,
     ManagerLogsView,
     ManagerMenuView,
     ManagerInventoryView,
@@ -40,7 +40,6 @@ urlpatterns = [
     # Manager main sections
     path("manager/", ManagerMenuView.as_view(), name="manager_view"),
     path("manager/staff/", ManagerStaffView.as_view(), name="manager_staff_view"),
-    path("manager/orders/", ManagerOrdersView.as_view(), name="manager_orders_view"),
     path("manager/inventory/", ManagerInventoryView.as_view(), name="manager_inventory"),
     path("manager/logs/", ManagerLogsView.as_view(), name="manager_logs_view"),
 

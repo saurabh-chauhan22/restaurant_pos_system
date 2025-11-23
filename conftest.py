@@ -9,6 +9,11 @@ SYS_SRC = ROOT / "src" / "restaurant_sys"
 if str(SYS_SRC) not in sys.path:
     sys.path.append(str(SYS_SRC))
 
+# Add tests directory to Python path for page_objects and test helpers
+TESTS_DIR = ROOT / "tests"
+if str(TESTS_DIR) not in sys.path:
+    sys.path.insert(0, str(TESTS_DIR))
+
 
 @pytest.fixture(scope="session", autouse=True)
 def django_db_setup():
