@@ -1038,3 +1038,98 @@ body {
         font-size: 1.5rem;
     }
 }
+/* ####################NEW########################## */
+
+/* ====== GLOBAL FOUNDATION (Step 1) ====== */
+
+/* Palette aligned with chef screen */
+:root {
+  --rms-bg-grad-start: #2c3e50;
+  --rms-bg-grad-end:   #34495e;
+  --rms-hero-text:     #ffffff;
+  --rms-card-radius:   12px;
+}
+
+/* Re-usable page hero (same vibe as chef) */
+.page-hero {
+  background: linear-gradient(135deg, var(--rms-bg-grad-start) 0%, var(--rms-bg-grad-end) 100%);
+  color: var(--rms-hero-text);
+  border-radius: var(--rms-card-radius);
+  padding: 2.25rem 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 8px 20px rgba(0,0,0,.08);
+  text-align: center;
+}
+.page-hero h1,
+.page-hero .display-4,
+.page-hero .display-5 {
+  color: var(--rms-hero-text);
+  margin: 0 0 .25rem 0;
+  font-weight: 700;
+}
+.page-hero p.lead { opacity: .9; }
+
+/* Clean card utility (subtle look across pages) */
+.card-clean {
+  border: none !important;
+  border-radius: var(--rms-card-radius) !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.06);
+}
+
+/* Pill buttons used for totals, filters, etc. */
+.btn-pill {
+  border-radius: 999px !important;
+  padding: .35rem .85rem !important;
+  font-weight: 600 !important;
+}
+
+/* Section spacing helpers */
+.section-gap-sm { margin-top: .75rem; margin-bottom: .75rem; }
+.section-gap    { margin-top: 1.25rem; margin-bottom: 1.25rem; }
+.section-gap-lg { margin-top: 2rem;   margin-bottom: 2rem; }
+
+/* Navbar polish (keeps your current structure) */
+header nav ul {
+  gap: 6px;
+}
+header nav ul li a {
+  border-radius: 8px;
+  line-height: 1;
+}
+header nav ul li a:hover {
+  background-color: rgba(255,255,255,.12);
+  transform: translateY(-1px);
+}
+header nav ul li.ms-auto {
+  margin-left: auto; /* keep your “Welcome, …” right-aligned */
+}
+
+/* Badges used as totals/subtotals look consistent */
+.badge-pill {
+  border-radius: 999px;
+  padding: .45rem .65rem;
+  font-weight: 600;
+}
+
+/* Collapse chevron rotation helper (for waiter previous orders) */
+.collapse-toggle i.rotate {
+  transition: transform .2s ease;
+}
+.collapse.show + .collapse-toggle i.rotate {
+  transform: rotate(180deg);
+}
+
+/* Unified page hero (matches chef header colors) */
+.page-hero{
+  /* same dark gradient vibe as chef’s header */
+  background: linear-gradient(180deg,#343a40 0%,#212529 100%);
+  color:#fff;
+  padding: 28px 32px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 22px rgba(0,0,0,.25);
+}
+.page-hero h1{margin:0 0 6px 0;font-weight:700}
+.page-hero .lead{opacity:.9}
+.page-hero .fa-utensils{margin-right:.5rem}
+

@@ -1,190 +1,160 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
 
-{% block title %}Waiter Menu - Restaurant Management System{% endblock %}
+{% block title %}Waiter — Restaurant Management System{% endblock %}
+
+{% block page_hero %}
+<div class="page-hero">
+  <h1 class="display-5"><i class="fas fa-concierge-bell me-2"></i>Waiter Order Management</h1>
+  <p class="lead mb-0">Create and manage customer orders</p>
+</div>
+{% endblock %}
 
 {% block content %}
-<!-- Waiter Header -->
-<div class="bg-dark bg-gradient text-white text-center p-4 mb-4 rounded-3 shadow">
-    <h1 class="display-4 fw-bold">
-        <i class="fas fa-concierge-bell"></i> Waiter Order Management
-    </h1>
-    <p class="lead mb-0">Welcome, {{ request.user.username }} | Manage orders and serve customers</p>
-</div>
+<!-- FULL-WIDTH LAYOUT -->
+<div class="container-fluid">
 
-<a href="{% url 'dashboard:waiter_orders' %}" class="btn btn-primary mb-3">
-    <i class="fas fa-clipboard-list"></i> View Orders
-</a>
+  <!-- Top actions -->
+  <div class="d-flex justify-content-end mb-3">
+    <a href="{% url 'dashboard:waiter_orders' %}" class="btn btn-outline-primary btn-pill">
+      <i class="fas fa-clipboard-list me-1"></i> View Orders
+    </a>
+  </div>
 
-<!-- Messages -->
-{% if messages %}
+  <!-- Messages -->
+  {% if messages %}
     {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
     {% endfor %}
-{% endif %}
+  {% endif %}
 
-<!-- New Order Form -->
-<div class="card shadow-lg mb-4">
+  <!-- Full-width card -->
+  <div class="card card-clean shadow-sm">
     <div class="card-header bg-primary text-white">
-        <h4 class="mb-0">
-            <i class="fas fa-plus-circle"></i> Create New Order
-        </h4>
+      <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Create New Order</h5>
     </div>
+
     <div class="card-body bg-light">
-        <form method="post" action="{% url 'dashboard:waiter_view' %}">
-            {% csrf_token %}
-            
-            <!-- Order Information -->
-            <div class="row mb-4">
-                <div class="col-md-12">
-                    <h5 class="border-bottom border-primary pb-2 mb-3">
-                        <i class="fas fa-clipboard-list"></i> Order Details
-                    </h5>
-                    {{ order_form|crispy }}
+      <form method="post" action="{% url 'dashboard:waiter_view' %}">
+        {% csrf_token %}
+
+        <!-- Order info -->
+        <div class="mb-4">
+          <h6 class="border-bottom pb-2 text-primary">
+            <i class="fas fa-clipboard-list me-2"></i>Order Details
+          </h6>
+          <!-- Crispy renders full-width by default inside container-fluid -->
+          {{ order_form|crispy }}
+        </div>
+
+        <!-- Items -->
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="border-bottom pb-2 mb-0 text-success flex-grow-1">
+              <i class="fas fa-utensils me-2"></i>Order Items
+            </h6>
+            <div class="btn-group ms-3" role="group">
+              <button type="submit" name="action" value="add_item" class="btn btn-success btn-sm">
+                <i class="fas fa-plus me-1"></i> Add Menu Item
+              </button>
+              <button type="submit" name="action" value="clear_items" class="btn btn-warning btn-sm">
+                <i class="fas fa-trash-alt me-1"></i> Clear All
+              </button>
+            </div>
+          </div>
+
+          {{ order_item_formset.management_form }}
+
+          {% for form in order_item_formset %}
+            <div class="card mb-3 border-0 shadow-sm">
+              <div class="card-body bg-white">
+                <!-- wide grid, still responsive -->
+                <div class="row g-3 align-items-end">
+                  <div class="col-lg-4 col-md-6">
+                    {{ form.menu_item|as_crispy_field }}
+                  </div>
+                  <div class="col-lg-2 col-md-3 col-6">
+                    {{ form.quantity|as_crispy_field }}
+                  </div>
+                  <div class="col-lg-3 col-md-6">
+                    {{ form.cooking_preference|as_crispy_field }}
+                  </div>
+                  <div class="col-lg-3 col-md-6">
+                    {{ form.special_instructions|as_crispy_field }}
+                  </div>
                 </div>
-            </div>
-            
-            <!-- Order Items -->
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="border-bottom border-success pb-2 mb-0 flex-grow-1">
-                            <i class="fas fa-utensils"></i> Order Items
-                        </h5>
-                        <div class="btn-group ms-3" role="group">
-                            <button type="submit" name="action" value="add_item" class="btn btn-success btn-sm">
-                                <i class="fas fa-plus"></i> Add Menu Item
-                            </button>
-                            <button type="submit" name="action" value="clear_items" class="btn btn-warning btn-sm">
-                                <i class="fas fa-trash-alt"></i> Clear All Items
-                            </button>
-                        </div>
-                    </div>
-                    
-                    {{ order_item_formset.management_form }}
-                    
-                    {% for form in order_item_formset %}
-                        <div class="card mb-3 border-secondary">
-                            <div class="card-body bg-white">
-                                <div class="row g-3">
-                                    <div class="col-md-3">
-                                        {{ form.menu_item|as_crispy_field }}
-                                    </div>
-                                    <div class="col-md-2">
-                                        {{ form.quantity|as_crispy_field }}
-                                    </div>
-                                    <div class="col-md-3">
-                                        {{ form.cooking_preference|as_crispy_field }}
-                                    </div>
-                                    <div class="col-md-3">
-                                        {{ form.special_instructions|as_crispy_field }}
-                                    </div>
-                                    <div class="col-md-1 d-flex align-items-end">
-                                        <div class="form-check">
-                                            {{ form.DELETE }}
-                                            <label for="{{ form.DELETE.id_for_label }}" class="form-check-label text-danger">
-                                                <small>Remove</small>
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    {% endfor %}
-                    
-                    <div class="alert alert-info" role="alert">
-                        <i class="fas fa-info-circle"></i>
-                        <small>
-                            <strong>Tip:</strong> Use "Add Menu Item" to add more forms (page will refresh). 
-                            Check "Remove" and submit to delete items. "Clear All Items" resets to one empty form.
-                        </small>
-                    </div>
+                <div class="mt-2">
+                  <label class="form-check-label text-danger small">
+                    {{ form.DELETE }} Remove
+                  </label>
                 </div>
+              </div>
             </div>
-            
-            <!-- Action Buttons -->
-            <div class="d-grid gap-3 d-md-flex justify-content-md-end mt-4">
-                <button type="submit" name="action" value="create_order" class="btn btn-primary btn-lg px-5">
-                    <i class="fas fa-check"></i> Create Order
-                </button>
-                <button type="submit" name="action" value="clear_form" class="btn btn-secondary btn-lg px-5">
-                    <i class="fas fa-eraser"></i> Reset Form
-                </button>
-            </div>
-        </form>
+          {% endfor %}
+
+          <div class="alert alert-info small" role="alert">
+            <i class="fas fa-info-circle me-1"></i>
+            Use “Add Menu Item” to add more rows. Tick “Remove” and submit to delete a row. “Clear All” resets to one empty row.
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+          <button type="submit" name="action" value="create_order" class="btn btn-primary btn-lg btn-pill px-4">
+            <i class="fas fa-check me-1"></i> Create Order
+          </button>
+          <button type="submit" name="action" value="clear_form" class="btn btn-outline-secondary btn-lg btn-pill px-4">
+            <i class="fas fa-eraser me-1"></i> Reset Form
+          </button>
+        </div>
+      </form>
     </div>
+  </div>
+
 </div>
 
-<!-- Toast container for Ready-to-Serve popups -->
-<div id="ready-toast-container" class="position-fixed top-0 end-0 p-3" style="z-index: 1080;"></div>
-
+<!-- Toasts (Ready-to-Serve popups on this page too) -->
+<div id="ready-toast-container" class="position-fixed top-0 end-0 p-3" style="z-index:1080;"></div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  // ===== Shared toast helper =====
   function showReadyToast(order) {
-      const container = document.getElementById('ready-toast-container');
-      const id = 'ready-toast-' + order.id + '-' + Date.now();
-
-      const tableInfo = order.table ? ` at Table ${order.table}` : '';
-      const html = `
-        <div id="${id}" class="toast align-items-center text-white bg-success border-0 mb-2" role="alert"
-             aria-live="assertive" aria-atomic="true">
-          <div class="d-flex">
-            <div class="toast-body">
-              <i class="fas fa-bell"></i>
-              Order #${order.number}${tableInfo} is <strong>Ready to Serve</strong>.
-            </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto"
-                    data-bs-dismiss="toast" aria-label="Close"></button>
+    const c = document.getElementById('ready-toast-container');
+    const id = 'ready-toast-' + order.id + '-' + Date.now();
+    const tableInfo = order.table ? ` at Table ${order.table}` : '';
+    c.insertAdjacentHTML('beforeend', `
+      <div id="${id}" class="toast align-items-center text-white bg-success border-0 mb-2" role="alert">
+        <div class="d-flex">
+          <div class="toast-body">
+            <i class="fas fa-bell me-1"></i>
+            Order #${order.number}${tableInfo} is <strong>Ready to Serve</strong>.
           </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
         </div>
-      `;
-      container.insertAdjacentHTML('beforeend', html);
-      const toastEl = document.getElementById(id);
-      const toast = new bootstrap.Toast(toastEl, {delay: 5000});
-      toast.show();
-      toastEl.addEventListener('hidden.bs.toast', function () {
-          toastEl.remove();
+      </div>
+    `);
+    const el = document.getElementById(id);
+    (new bootstrap.Toast(el, { delay: 5000 })).show();
+    el.addEventListener('hidden.bs.toast', () => el.remove());
+  }
+
+  const seenReady = new Set();
+  async function pollReady() {
+    try {
+      const res = await fetch("{% url 'dashboard:waiter_ready_feed' %}");
+      const data = await res.json();
+      (data.orders || []).forEach(o => {
+        if (!seenReady.has(o.id)) { seenReady.add(o.id); showReadyToast(o); }
       });
+      const current = new Set((data.orders || []).map(o => o.id));
+      Array.from(seenReady).forEach(id => { if (!current.has(id)) seenReady.delete(id); });
+    } catch(e) {}
+    setTimeout(pollReady, 7000);
   }
-
-  // ===== Poll the waiter_ready_feed endpoint =====
-  const seenReadyOrders = new Set();
-
-  async function pollReadyOrders() {
-      try {
-          const response = await fetch("{% url 'dashboard:waiter_ready_feed' %}");
-          if (!response.ok) throw new Error("Network response was not ok");
-          const data = await response.json();
-
-          const currentIds = new Set();
-
-          (data.orders || []).forEach(order => {
-              currentIds.add(order.id);
-              if (!seenReadyOrders.has(order.id)) {
-                  seenReadyOrders.add(order.id);
-                  showReadyToast(order);
-              }
-          });
-
-          // Clean up orders that are no longer READY_TO_SERVE (served, etc.)
-          for (const id of Array.from(seenReadyOrders)) {
-              if (!currentIds.has(id)) {
-                  seenReadyOrders.delete(id);
-              }
-          }
-      } catch (e) {
-          console.error("Error polling ready orders:", e);
-      } finally {
-          setTimeout(pollReadyOrders, 5000);  // poll every 5 seconds
-      }
-  }
-
-  document.addEventListener("DOMContentLoaded", pollReadyOrders);
+  document.addEventListener('DOMContentLoaded', pollReady);
 </script>
 {% endblock %}

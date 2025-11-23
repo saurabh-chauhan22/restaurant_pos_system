@@ -31,26 +31,22 @@
             <nav>
                 <ul>
                     {# HOME LINK #}
-                    {% if not request.user|has_role:'chef' %}
+                    {% if request.user.is_anonymous or request.user.is_superuser or not request.user|has_role:'chef' %}
                     <li><a href="{% url 'dashboard:home' %}">Home</a></li>
-                    {% endif %}
-                    {# WAITER MENU #}
-                    {% if request.user.is_authenticated and request.user|has_role:'waiter' %}
-                    <li><a href="{% url 'dashboard:waiter_view' %}">Menu</a></li>
-                    {% endif %}
-                    {# KITCHEN ORDERS #}
-                    {% if request.user.is_authenticated and request.user|can:'see_kitchen_orders' and request.user|has_role:'chef' %}
-                    <li><a href="{% url 'dashboard:kitchen_board' %}">Orders</a></li>
-                    {% endif %}
-                    {# PAYMENT LINK #}
-                    {% if request.user.is_authenticated and request.user|can:'take_payment' %}
-                    <li><a href="{% url 'payments' %}">Payments</a></li>
                     {% endif %}
                     {% if request.user.is_authenticated and request.user|can:'view_open_tables' %}
                     <li><a href="{% url 'dashboard:host_view' %}">Host</a></li>
                     {% endif %}
                     {% if request.user.is_authenticated and request.user|has_role:'waiter' %}
                     <li><a href="{% url 'dashboard:waiter_view' %}">Waiter</a></li>
+                    {% endif %}
+                    {# KITCHEN ORDERS #}
+                    {% if request.user.is_authenticated and request.user|can:'see_kitchen_orders' and request.user|has_role:'chef' %}
+                    <li><a href="{% url 'dashboard:kitchen_board' %}">Chef Board</a></li>
+                    {% endif %}
+                    {# PAYMENT LINK #}
+                    {% if request.user.is_authenticated and request.user|can:'take_payment' %}
+                    <li><a href="{% url 'payments' %}">Payments</a></li>
                     {% endif %}
                     {% if request.user.is_authenticated and request.user|has_role:'manager' %}
                     <li><a href="{% url 'dashboard:manager_view' %}">Manager</a></li>
@@ -76,8 +72,10 @@
         </header>
 
         <main class="content">
+            {% block page_hero %}{% endblock %}
             {% block content %}{% endblock %}
         </main>
+
 
         <footer class="footer">
             <p class="mb-0">&copy; 2025 Restaurant Management System | Designed with ❤️</p>

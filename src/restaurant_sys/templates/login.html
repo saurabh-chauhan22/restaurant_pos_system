@@ -1,31 +1,48 @@
 {% extends "base.html" %}
-{% block title %}Login{% endblock %}
+{% block title %}Sign in — Restaurant Management System{% endblock %}
+
+{% block page_hero %}
+<div class="page-hero">
+  <h1 class="display-5"><i class="fas fa-utensils"></i> Restaurant Management System</h1>
+  <p class="lead mb-0">Sign in to continue</p>
+</div>
+{% endblock %}
 
 {% block content %}
-<body class="login-page">
-    <div class="login-wrapper">
-        <h2 class="login-title">Login</h2>
-
-        <form method="post" action="{% url 'auth:login' %}" class="login-form">
-            {% csrf_token %}
-            
-            <div>
-                <input type="text" name="username" id="id_username" placeholder="Enter Username" required>
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-sm-10 col-md-7 col-lg-5">
+      <div class="card card-clean p-4">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'danger' }} mb-3" role="alert">
+              {{ message }}
             </div>
+          {% endfor %}
+        {% endif %}
 
-            <div>
-                <input type="password" name="password" id="id_password" placeholder="Enter Password" required>
-                <p id="incorrect_text" class="error-msg" style="display:none;">Incorrect username or password</p>
+        <form method="post" action="{% url 'auth:login' %}" novalidate>
+          {% csrf_token %}
 
-                {% if messages %}
-                    {% for message in messages %}
-                        <p class="error-msg">{{ message }}</p>
-                    {% endfor %}
-                {% endif %}
-            </div>
-            
-            <button class="submit_button login-submit-btn" type="submit">Login</button>
+          <div class="mb-3">
+            <label for="id_username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="id_username" name="username" required autofocus>
+          </div>
+
+          <div class="mb-3">
+            <label for="id_password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="id_password" name="password" required>
+          </div>
+
+          <div class="d-grid">
+            <button class="btn btn-primary btn-lg btn-pill" type="submit">
+              <i class="fas fa-sign-in-alt me-1"></i> Sign in
+            </button>
+          </div>
         </form>
+      </div>
+
     </div>
-</body>
+  </div>
+</div>
 {% endblock %}
