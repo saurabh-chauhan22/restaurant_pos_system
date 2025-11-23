@@ -14,6 +14,20 @@
 <div class="container">
   <!-- Quick app entry cards -->
   <div class="row g-4">
+    <!-- Owner Dashboard -->
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card h-100 shadow-sm card-clean">
+        <div class="card-body text-center">
+          <i class="fas fa-chart-line fa-3x text-warning mb-3"></i>
+          <h5 class="card-title mb-2">Owner Dashboard</h5>
+          <p class="text-muted small mb-3">View business analytics, revenue metrics, and operations KPIs.</p>
+          <a href="{% url 'dashboard:owner_dashboard' %}" class="btn btn-warning btn-pill w-100">
+            Go to Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+
     <!-- Host -->
     <div class="col-12 col-sm-6 col-lg-3">
       <div class="card h-100 shadow-sm card-clean">
