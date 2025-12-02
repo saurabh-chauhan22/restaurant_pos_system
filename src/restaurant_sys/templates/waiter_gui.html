@@ -38,7 +38,7 @@
     </div>
 
     <div class="card-body bg-light">
-      <form method="post" action="{% url 'dashboard:waiter_view' %}">
+      <form method="post" action="{% url 'dashboard:waiter_view' %}" id="order-form">
         {% csrf_token %}
 
         <!-- Order info -->
@@ -57,10 +57,10 @@
               <i class="fas fa-utensils me-2"></i>Order Items
             </h6>
             <div class="btn-group ms-3" role="group">
-              <button type="submit" name="action" value="add_item" class="btn btn-success btn-sm">
+              <button type="button" id="add-item-btn" class="btn btn-success btn-sm">
                 <i class="fas fa-plus me-1"></i> Add Menu Item
               </button>
-              <button type="submit" name="action" value="clear_items" class="btn btn-warning btn-sm">
+              <button type="button" id="clear-items-btn" class="btn btn-warning btn-sm">
                 <i class="fas fa-trash-alt me-1"></i> Clear All
               </button>
             </div>
@@ -68,36 +68,38 @@
 
           {{ order_item_formset.management_form }}
 
-          {% for form in order_item_formset %}
-            <div class="card mb-3 border-0 shadow-sm">
-              <div class="card-body bg-white">
-                <!-- wide grid, still responsive -->
-                <div class="row g-3 align-items-end">
-                  <div class="col-lg-4 col-md-6">
-                    {{ form.menu_item|as_crispy_field }}
+          <div id="order-items-container">
+            {% for form in order_item_formset %}
+              <div class="order-item-form card mb-3 border-0 shadow-sm">
+                <div class="card-body bg-white">
+                  <!-- wide grid, still responsive -->
+                  <div class="row g-3 align-items-end">
+                    <div class="col-lg-4 col-md-6">
+                      {{ form.menu_item|as_crispy_field }}
+                    </div>
+                    <div class="col-lg-2 col-md-3 col-6">
+                      {{ form.quantity|as_crispy_field }}
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                      {{ form.cooking_preference|as_crispy_field }}
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                      {{ form.special_instructions|as_crispy_field }}
+                    </div>
                   </div>
-                  <div class="col-lg-2 col-md-3 col-6">
-                    {{ form.quantity|as_crispy_field }}
+                  <div class="mt-2">
+                    <label class="form-check-label text-danger small">
+                      {{ form.DELETE }} Remove
+                    </label>
                   </div>
-                  <div class="col-lg-3 col-md-6">
-                    {{ form.cooking_preference|as_crispy_field }}
-                  </div>
-                  <div class="col-lg-3 col-md-6">
-                    {{ form.special_instructions|as_crispy_field }}
-                  </div>
-                </div>
-                <div class="mt-2">
-                  <label class="form-check-label text-danger small">
-                    {{ form.DELETE }} Remove
-                  </label>
                 </div>
               </div>
-            </div>
-          {% endfor %}
+            {% endfor %}
+          </div>
 
           <div class="alert alert-info small" role="alert">
             <i class="fas fa-info-circle me-1"></i>
-            Use “Add Menu Item” to add more rows. Tick “Remove” and submit to delete a row. “Clear All” resets to one empty row.
+            Use "Add Menu Item" to add more rows. Tick "Remove" to mark an item for removal.
           </div>
         </div>
 
@@ -106,7 +108,7 @@
           <button type="submit" name="action" value="create_order" class="btn btn-primary btn-lg btn-pill px-4">
             <i class="fas fa-check me-1"></i> Create Order
           </button>
-          <button type="submit" name="action" value="clear_form" class="btn btn-outline-secondary btn-lg btn-pill px-4">
+          <button type="button" id="reset-form-btn" class="btn btn-outline-secondary btn-lg btn-pill px-4">
             <i class="fas fa-eraser me-1"></i> Reset Form
           </button>
         </div>
@@ -122,6 +124,133 @@
 
 {% block extra_js %}
 <script>
+  // Customer to Table mapping for auto-population
+  const customerTableMap = {
+    {% for customer in customers %}
+      "{{ customer.pk }}": "{{ customer.customer_table_no.pk|default:'' }}"{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  };
+
+  $(document).ready(function() {
+    // =============================================
+    // 1. Auto-populate table when customer changes
+    // =============================================
+    const customerSelect = $('#id_customer');
+    const tableSelect = $('#id_table');
+    
+    customerSelect.on('change', function() {
+      const customerId = $(this).val();
+      if (customerId && customerTableMap[customerId]) {
+        tableSelect.val(customerTableMap[customerId]);
+      }
+    });
+
+    // =============================================
+    // 2. Dynamic Add Menu Item functionality
+    // =============================================
+    const container = $('#order-items-container');
+    const totalFormsInput = $('#id_items-TOTAL_FORMS');
+    const addItemBtn = $('#add-item-btn');
+    const clearItemsBtn = $('#clear-items-btn');
+    const resetFormBtn = $('#reset-form-btn');
+    
+    // Store the template from the first form (clone it before any changes)
+    let formTemplate = null;
+    const firstForm = container.find('.order-item-form').first();
+    if (firstForm.length) {
+      formTemplate = firstForm.clone();
+      // Clear all input values in the template
+      formTemplate.find('input:not([type="checkbox"])').val('');
+      formTemplate.find('input[type="checkbox"]').prop('checked', false);
+      formTemplate.find('select').each(function() {
+        $(this).val($(this).find('option:first').val());
+      });
+      formTemplate.find('input[name$="-quantity"]').val('1');
+    }
+    
+    // Add new menu item form
+    addItemBtn.on('click', function() {
+      if (!formTemplate) {
+        console.error('No form template available');
+        return;
+      }
+      
+      const currentTotal = parseInt(totalFormsInput.val());
+      const newForm = formTemplate.clone();
+      
+      // Update all field names, IDs, and labels with new index
+      newForm.find('[name]').each(function() {
+        const name = $(this).attr('name');
+        const newName = name.replace(/-\d+-/, '-' + currentTotal + '-');
+        $(this).attr('name', newName);
+        
+        const id = $(this).attr('id');
+        if (id) {
+          const newId = id.replace(/-\d+-/, '-' + currentTotal + '-');
+          $(this).attr('id', newId);
+        }
+      });
+      
+      // Update labels' for attributes
+      newForm.find('label[for]').each(function() {
+        const forAttr = $(this).attr('for');
+        const newFor = forAttr.replace(/-\d+-/, '-' + currentTotal + '-');
+        $(this).attr('for', newFor);
+      });
+      
+      // Update the wrapper divs if they have IDs
+      newForm.find('[id*="-__prefix__-"], [id*="-0-"], [id*="-1-"], [id*="-2-"]').each(function() {
+        const id = $(this).attr('id');
+        if (id) {
+          const newId = id.replace(/-\d+-/, '-' + currentTotal + '-');
+          $(this).attr('id', newId);
+        }
+      });
+      
+      // Append the new form
+      container.append(newForm);
+      
+      // Update total forms count
+      totalFormsInput.val(currentTotal + 1);
+      
+      // Show a brief success indication
+      newForm.addClass('border-success');
+      setTimeout(() => newForm.removeClass('border-success'), 500);
+    });
+    
+    // Clear all items - reset to one empty form
+    clearItemsBtn.on('click', function() {
+      // Remove all but the first form
+      container.find('.order-item-form').not(':first').remove();
+      
+      // Reset the first form
+      const firstForm = container.find('.order-item-form').first();
+      firstForm.find('input:not([type="checkbox"])').val('');
+      firstForm.find('input[type="checkbox"]').prop('checked', false);
+      firstForm.find('select').each(function() {
+        $(this).val($(this).find('option:first').val());
+      });
+      firstForm.find('input[name$="-quantity"]').val('1');
+      
+      // Reset total forms to 1
+      totalFormsInput.val(1);
+    });
+    
+    // Reset entire form
+    resetFormBtn.on('click', function() {
+      // Reset order form fields
+      customerSelect.val('');
+      tableSelect.val('');
+      $('#id_notes').val('');
+      
+      // Clear all items
+      clearItemsBtn.trigger('click');
+    });
+  });
+
+  // =============================================
+  // 3. Ready to serve toast notifications
+  // =============================================
   function showReadyToast(order) {
     const c = document.getElementById('ready-toast-container');
     const id = 'ready-toast-' + order.id + '-' + Date.now();
