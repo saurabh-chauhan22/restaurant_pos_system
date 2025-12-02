@@ -35,6 +35,15 @@ class PaymentsView(SuccessMessageMixin, CreateView):
     template_name = 'payments.html'
     success_url = reverse_lazy('payments')
 
+    def get_form_kwargs(self):
+        """Pass customer parameter to form if present in URL"""
+        kwargs = super().get_form_kwargs()
+        if 'customer' in self.request.GET:
+            if 'initial' not in kwargs:
+                kwargs['initial'] = {}
+            kwargs['initial']['customer'] = self.request.GET.get('customer')
+        return kwargs
+
     def get_context_data(self, **kwargs):
         """Provide context data for the payment template"""
         context = super().get_context_data(**kwargs)
