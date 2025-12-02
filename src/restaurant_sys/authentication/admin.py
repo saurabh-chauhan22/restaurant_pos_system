@@ -5,9 +5,9 @@ from .models import Employee, EmployeeProfile,Shift
 @admin.register(Employee)
 class EmployeeAdmin(admin.ModelAdmin):
     """Admin configuration for Employee model"""
-    list_display = ('username', 'email', 'first_name', 'last_name', 'phone_number', 'is_active', 'date_joined')
+    list_display = ('username', 'email', 'first_name', 'last_name', 'phone_number', 'is_active', 'date_joined','password')
     list_filter = ('is_active', 'is_staff', 'is_superuser', 'date_joined')
-    search_fields = ('username', 'email', 'first_name', 'last_name', 'phone_number')
+    search_fields = ('username', 'email', 'first_name', 'last_name', 'phone_number','password')
     ordering = ('username',)
     readonly_fields = ('date_joined', 'last_login')
     

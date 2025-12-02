@@ -4,566 +4,295 @@
 {% block title %}Host Page - Restaurant Management System{% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4 py-4">
-    <h1 class="host-page-title text-center mb-4">Host Page</h1>
-    
-    <div class="row g-4">
-        <!-- Left Column: Customer Form -->
-        <div class="col-lg-6">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 class="card-title h4 mb-4">Add Customer to Table</h2>
-                    
-                    {% if messages %}
-                        {% for message in messages %}
-                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                                {{ message }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        {% endfor %}
-                    {% endif %}
-                    
-                    <form method="post" action="{% url 'dashboard:host_view' %}" novalidate>
-                        {% csrf_token %}
-                        
-                        <div class="mb-3">
-                            <label for="{{ form.customer_name.id_for_label }}" class="form-label">
-                                Customer Name:
-                            </label>
-                            {{ form.customer_name }}
-                            {% if form.customer_name.errors %}
-                                <div class="text-danger small mt-1">
-                                    {% for error in form.customer_name.errors %}
-                                        {{ error }}
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="id_number_of_people" class="form-label">
-                                Number of People:
-                            </label>
-                            <input type="number" 
-                                   class="form-control" 
-                                   id="id_number_of_people" 
-                                   name="number_of_people" 
-                                   min="1" 
-                                   placeholder="Enter number of people">
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="{{ form.customer_table_no.id_for_label }}" class="form-label">
-                                Assign Table:
-                            </label>
-                            {{ form.customer_table_no }}
-                            {% if form.customer_table_no.errors %}
-                                <div class="text-danger small mt-1">
-                                    {% for error in form.customer_table_no.errors %}
-                                        {{ error }}
-                                    {% endfor %}
-                                </div>
-                            {% else %}
-                                <small class="form-text text-muted d-block mt-1">
-                                    {{ ready_count }} table(s) available
-                                </small>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="{{ form.customer_phone_no.id_for_label }}" class="form-label">
-                                Customer Phone Number:
-                            </label>
-                            {{ form.customer_phone_no }}
-                            {% if form.customer_phone_no.errors %}
-                                <div class="text-danger small mt-1">
-                                    {% for error in form.customer_phone_no.errors %}
-                                        {{ error }}
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="mb-4">
-                            <label for="{{ form.customer_email.id_for_label }}" class="form-label">
-                                Customer Email:
-                            </label>
-                            {{ form.customer_email }}
-                            {% if form.customer_email.errors %}
-                                <div class="text-danger small mt-1">
-                                    {% for error in form.customer_email.errors %}
-                                        {{ error }}
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
-                        
-                        <button type="submit" class="btn btn-success w-100 py-2">
-                            Seat Customer
-                        </button>
-                    </form>
+<div class="container-fluid px-4 pb-4">
+
+  <div class="bg-dark bg-gradient text-white text-center p-4 mb-4 rounded-3 shadow">
+    <h1 class="display-5 fw-bold">
+      <i class="fas fa-bell-concierge me-2"></i> Host Page
+    </h1>
+    <p class="lead mb-0">Seat customers and manage tables</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Customer Form -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h5 mb-4">
+            <i class="fas fa-user-plus me-2 text-primary"></i>Add Customer to Table
+          </h2>
+
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+
+          <form method="post" action="{% url 'dashboard:host_view' %}" novalidate>
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label for="{{ form.customer_name.id_for_label }}" class="form-label">
+                <i class="fas fa-user me-1 text-muted"></i>Customer Name
+              </label>
+              {{ form.customer_name }}
+              {% if form.customer_name.errors %}
+                <div class="text-danger small mt-1">
+                  {% for error in form.customer_name.errors %}{{ error }}{% endfor %}
                 </div>
+              {% endif %}
             </div>
-        </div>
-        
-        <!-- Right Column: Tables -->
-        <div class="col-lg-6">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h2 class="card-title h4 mb-0">Tables</h2>
-                        <button type="button" 
-                                class="btn btn-success btn-sm"
-                                hx-get="{% url 'tables:table_create' %}"
-                                hx-target="#addTableModal .modal-body"
-                                hx-trigger="click"
-                                data-bs-toggle="modal" 
-                                data-bs-target="#addTableModal">
-                            <i class="fas fa-plus"></i> Add Table
-                        </button>
-                    </div>
-                    
-                    <div id="tables-container" class="tables-grid">
-                        {% if all_tables %}
-                            {% for table in all_tables %}
-                                <div class="table-item {% if table.status == 'Seated' %}table-seated{% elif table.status == 'Ready' %}table-ready{% elif table.status == 'Cleaned' %}table-cleaned{% elif table.status == 'Maintenance' %}table-maintenance{% elif table.status == 'Closed' %}table-closed{% endif %}"
-                                     data-table-id="{{ table.pk }}">
-                                    <div class="table-content">
-                                        <div class="table-number">Table {{ table.pk }}</div>
-                                        <div class="table-status-badge">{{ table.get_status_display }}</div>
-                                        <div class="table-capacity">Seats: {{ table.capacity }}</div>
-                                    </div>
-                                    <div class="table-actions">
-                                        {% if not table.is_deleted %}
-                                            <button class="btn btn-sm btn-outline-primary"
-                                                    hx-get="{% url 'tables:table_edit_form' table.pk %}"
-                                                    hx-target="#editTableModal .modal-body"
-                                                    hx-trigger="click"
-                                                    data-bs-toggle="modal" 
-                                                    data-bs-target="#editTableModal"
-                                                    title="Edit Table">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
-                                            {% if table.status != 'Seated' %}
-                                                <button class="btn btn-sm btn-outline-danger"
-                                                        hx-delete="{% url 'tables:table_delete' table.pk %}"
-                                                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-                                                        hx-confirm="Remove Table {{ table.pk }}?"
-                                                        hx-on::after-request="if(event.detail.successful) { location.reload(); }"
-                                                        title="Delete Table">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            {% endif %}
-                                        {% else %}
-                                            <button class="btn btn-sm btn-success"
-                                                    hx-post="{% url 'tables:table_restore' table.pk %}"
-                                                    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-                                                    hx-confirm="Restore Table {{ table.pk }}?"
-                                                    hx-on::after-request="if(event.detail.successful) { location.reload(); }">
-                                                <i class="fas fa-undo"></i> Restore
-                                            </button>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        {% else %}
-                            <div class="alert alert-info">
-                                <h4 class="alert-heading">No tables found</h4>
-                                <p class="mb-0">Click "Add Table" to create your first table.</p>
-                            </div>
-                        {% endif %}
-                    </div>
+
+            <div class="mb-3">
+              <label for="id_number_of_people" class="form-label">
+                <i class="fas fa-people-group me-1 text-muted"></i>Number of People
+              </label>
+              <input type="number" class="form-control" id="id_number_of_people" name="number_of_people" min="1" placeholder="Enter number of people">
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.customer_table_no.id_for_label }}" class="form-label">
+                <i class="fas fa-chair me-1 text-muted"></i>Assign Table
+              </label>
+              {{ form.customer_table_no }}
+              {% if form.customer_table_no.errors %}
+                <div class="text-danger small mt-1">
+                  {% for error in form.customer_table_no.errors %}{{ error }}{% endfor %}
                 </div>
+              {% else %}
+                <small class="form-text text-muted d-block mt-1">
+                  <i class="fas fa-circle-check me-1"></i>{{ ready_count }} table(s) available
+                </small>
+              {% endif %}
             </div>
+
+            <div class="mb-3">
+              <label for="{{ form.customer_phone_no.id_for_label }}" class="form-label">
+                <i class="fas fa-phone me-1 text-muted"></i>Customer Phone Number
+              </label>
+              {{ form.customer_phone_no }}
+              {% if form.customer_phone_no.errors %}
+                <div class="text-danger small mt-1">
+                  {% for error in form.customer_phone_no.errors %}{{ error }}{% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-4">
+              <label for="{{ form.customer_email.id_for_label }}" class="form-label">
+                <i class="fas fa-envelope me-1 text-muted"></i>Customer Email
+              </label>
+              {{ form.customer_email }}
+              {% if form.customer_email.errors %}
+                <div class="text-danger small mt-1">
+                  {% for error in form.customer_email.errors %}{{ error }}{% endfor %}
+                </div>
+              {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-success w-100">
+              <i class="fas fa-person-walking-arrow-right me-1"></i>Seat Customer
+            </button>
+          </form>
         </div>
+      </div>
     </div>
-    
-    <!-- Bottom Row: Current Customers and Servers -->
-    <div class="row g-4 mt-3">
-        <!-- Current Customers -->
-        <div class="col-lg-6">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 class="card-title h4 mb-3">Current Customers</h2>
-                    
-                    {% if customers %}
-                        <div class="customers-list">
-                            {% for customer in customers %}
-                                <div class="customer-item">
-                                    <div class="customer-info">
-                                        <strong>{{ customer.customer_name }}</strong> - Table {{ customer.table_no }}
-                                        {% if customer.customer_phone_no %}
-                                            <br><small class="text-muted">Phone: {{ customer.customer_phone_no }}</small>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            {% endfor %}
-                        </div>
+
+    <!-- Right Column: Tables -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">
+              <i class="fas fa-table-cells-large me-2 text-primary"></i>Tables
+            </h2>
+            <button type="button"
+                    class="btn btn-success btn-sm"
+                    hx-get="{% url 'tables:table_create' %}"
+                    hx-target="#addTableModal .modal-body"
+                    hx-trigger="click"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addTableModal">
+              <i class="fas fa-plus me-1"></i>Add Table
+            </button>
+          </div>
+
+          <div id="tables-container" class="tables-grid">
+            {% if all_tables %}
+              {% for table in all_tables %}
+                <div class="table-item
+                     {% if table.status == 'Seated' %}table-seated
+                     {% elif table.status == 'Ready' %}table-ready
+                     {% elif table.status == 'Cleaned' %}table-cleaned
+                     {% elif table.status == 'Maintenance' %}table-maintenance
+                     {% elif table.status == 'Closed' %}table-closed{% endif %}"
+                     data-table-id="{{ table.pk }}">
+
+                  <div class="table-content">
+                    <div class="table-number">
+                      <i class="fas fa-chair me-1"></i>Table {{ table.pk }}
+                    </div>
+                    <div class="table-status-badge">
+                      {% if table.status == 'Ready' %}
+                        <i class="fas fa-circle text-success me-1"></i>{{ table.get_status_display }}
+                      {% elif table.status == 'Seated' %}
+                        <i class="fas fa-circle text-warning me-1"></i>{{ table.get_status_display }}
+                      {% elif table.status == 'Cleaned' %}
+                        <i class="fas fa-circle text-info me-1"></i>{{ table.get_status_display }}
+                      {% elif table.status == 'Closed' %}
+                        <i class="fas fa-circle text-secondary me-1"></i>{{ table.get_status_display }}
+                      {% elif table.status == 'Maintenance' %}
+                        <i class="fas fa-circle text-danger me-1"></i>{{ table.get_status_display }}
+                      {% else %}
+                        {{ table.get_status_display }}
+                      {% endif %}
+                    </div>
+                    <div class="table-capacity">
+                      <i class="fas fa-users me-1"></i>Seats: {{ table.capacity }}
+                    </div>
+                  </div>
+
+                  <div class="table-actions">
+                    {% if not table.is_deleted %}
+                      <button class="btn btn-sm btn-outline-primary"
+                              hx-get="{% url 'tables:table_edit_form' table.pk %}"
+                              hx-target="#editTableModal .modal-body"
+                              hx-trigger="click"
+                              data-bs-toggle="modal"
+                              data-bs-target="#editTableModal"
+                              title="Edit Table">
+                        <i class="fas fa-pen"></i>
+                      </button>
+                      {% if table.status != 'Seated' %}
+                        <button class="btn btn-sm btn-outline-danger"
+                                hx-delete="{% url 'tables:table_delete' table.pk %}"
+                                hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                                hx-confirm="Remove Table {{ table.pk }}?"
+                                hx-on::after-request="if(event.detail.successful) { location.reload(); }"
+                                title="Delete Table">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      {% endif %}
                     {% else %}
-                        <p class="text-muted mb-0">No customers currently seated</p>
+                      <button class="btn btn-sm btn-success"
+                              hx-post="{% url 'tables:table_restore' table.pk %}"
+                              hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                              hx-confirm="Restore Table {{ table.pk }}?"
+                              hx-on::after-request="if(event.detail.successful) { location.reload(); }">
+                        <i class="fas fa-rotate-left me-1"></i>Restore
+                      </button>
                     {% endif %}
+                  </div>
                 </div>
-            </div>
+              {% endfor %}
+            {% else %}
+              <div class="alert alert-info mb-0">
+                <i class="fas fa-info-circle me-1"></i>No tables found. Click “Add Table” to create your first table.
+              </div>
+            {% endif %}
+          </div>
+
         </div>
-        
-        <!-- Servers -->
-        <div class="col-lg-6">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 class="card-title h4 mb-3">Servers</h2>
-                    <div class="server-item">Alice: Tables 1, 3, 5</div>
-                    <div class="server-item">Bob: Tables 2, 4</div>
-                </div>
-            </div>
-        </div>
+      </div>
     </div>
+  </div>
+
+  <!-- Bottom Row: Current Customers and Servers -->
+  <div class="row g-4 mt-3">
+    <!-- Current Customers -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h5 mb-3">
+            <i class="fas fa-users me-2 text-primary"></i>Current Customers
+          </h2>
+          {% if customers %}
+            <div class="customers-list">
+              {% for customer in customers %}
+                <div class="customer-item">
+                  <div class="customer-info">
+                    <i class="fas fa-user-circle me-1 text-muted"></i>
+                    <strong>{{ customer.customer_name }}</strong> — Table {{ customer.table_no }}
+                    {% if customer.customer_phone_no %}
+                      <br><small class="text-muted"><i class="fas fa-phone me-1"></i> {{ customer.customer_phone_no }}</small>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-muted mb-0">
+              <i class="fas fa-inbox me-1"></i>No customers currently seated
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Servers -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h5 mb-3">
+            <i class="fas fa-user-tie me-2 text-primary"></i>Servers
+          </h2>
+          <div class="server-item"><i class="fas fa-user me-1 text-muted"></i>Alice: Tables 1, 3, 5</div>
+          <div class="server-item"><i class="fas fa-user me-1 text-muted"></i>Bob: Tables 2, 4</div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Add Table Modal -->
 <div class="modal fade" id="addTableModal" tabindex="-1" aria-labelledby="addTableModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="addTableModalLabel">Add New Table</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <!-- HTMX will load form here -->
-            </div>
-        </div>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addTableModalLabel">
+          <i class="fas fa-plus me-1 text-primary"></i>Add New Table
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body"><!-- HTMX loads here --></div>
     </div>
+  </div>
 </div>
 
 <!-- Edit Table Modal -->
 <div class="modal fade" id="editTableModal" tabindex="-1" aria-labelledby="editTableModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="editTableModalLabel">Edit Table</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <!-- HTMX will load form here -->
-            </div>
-        </div>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editTableModalLabel">
+          <i class="fas fa-pen me-1 text-primary"></i>Edit Table
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body"><!-- HTMX loads here --></div>
     </div>
+  </div>
 </div>
-{% endblock %}
-
-{% block extra_css %}
-<style>
-    :root {
-        --primary-color: #3b5266;
-        --success-color: #28a745;
-        --warning-color: #ffc107;
-        --danger-color: #dc3545;
-        --info-color: #17a2b8;
-        --light-bg: #f8f9fa;
-        --border-color: #dee2e6;
-    }
-    
-    body {
-        background-color: var(--light-bg);
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    }
-    
-    .host-page-title {
-        color: var(--primary-color);
-        font-weight: 600;
-        font-size: 2rem;
-    }
-    
-    /* Card Styles */
-    .card {
-        border: none;
-        border-radius: 8px;
-        background: white;
-    }
-    
-    .card-title {
-        color: var(--primary-color);
-        font-weight: 600;
-    }
-    
-    /* Form Styles */
-    .form-label {
-        color: #495057;
-        font-weight: 500;
-        margin-bottom: 0.5rem;
-    }
-    
-    .form-control, .form-select {
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-        padding: 0.625rem 0.75rem;
-    }
-    
-    .form-control:focus, .form-select:focus {
-        border-color: #80bdff;
-        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
-    }
-    
-    /* Tables Grid */
-    .tables-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 15px;
-        max-height: 500px;
-        overflow-y: auto;
-        padding: 10px;
-    }
-    
-    .table-item {
-        background: white;
-        border: 2px solid var(--border-color);
-        border-radius: 8px;
-        padding: 15px;
-        text-align: center;
-        transition: all 0.3s ease;
-        position: relative;
-    }
-    
-    .table-item:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
-    
-    /* Table Status Colors */
-    .table-ready {
-        border-color: var(--success-color);
-        background: linear-gradient(to bottom, #ffffff, #f0fff4);
-    }
-    
-    .table-ready .table-status-badge {
-        background-color: var(--success-color);
-        color: white;
-    }
-    
-    .table-seated {
-        border-color: var(--warning-color);
-        background: linear-gradient(to bottom, #ffffff, #fffbf0);
-    }
-    
-    .table-seated .table-status-badge {
-        background-color: var(--warning-color);
-        color: #000;
-    }
-    
-    .table-cleaned {
-        border-color: var(--info-color);
-        background: linear-gradient(to bottom, #ffffff, #f0f9fb);
-    }
-    
-    .table-cleaned .table-status-badge {
-        background-color: var(--info-color);
-        color: white;
-    }
-    
-    .table-closed {
-        border-color: #6c757d;
-        background: linear-gradient(to bottom, #ffffff, #f5f5f5);
-    }
-    
-    .table-closed .table-status-badge {
-        background-color: #6c757d;
-        color: white;
-    }
-    
-    .table-maintenance {
-        border-color: var(--danger-color);
-        background: linear-gradient(to bottom, #ffffff, #fff5f5);
-        opacity: 0.8;
-    }
-    
-    .table-maintenance .table-status-badge {
-        background-color: var(--danger-color);
-        color: white;
-    }
-    
-    .table-content {
-        margin-bottom: 10px;
-    }
-    
-    .table-number {
-        font-size: 1.5rem;
-        font-weight: bold;
-        color: var(--primary-color);
-        margin-bottom: 8px;
-    }
-    
-    .table-status-badge {
-        display: inline-block;
-        padding: 4px 12px;
-        border-radius: 12px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        margin-bottom: 6px;
-    }
-    
-    .table-capacity {
-        font-size: 0.875rem;
-        color: #6c757d;
-        margin-bottom: 8px;
-    }
-    
-    .table-actions {
-        display: flex;
-        gap: 5px;
-        justify-content: center;
-        margin-top: 10px;
-    }
-    
-    .table-actions .btn {
-        padding: 4px 8px;
-        font-size: 0.875rem;
-    }
-    
-    /* Customer Items */
-    .customers-list {
-        max-height: 300px;
-        overflow-y: auto;
-    }
-    
-    .customer-item {
-        background: var(--light-bg);
-        padding: 12px 15px;
-        border-radius: 6px;
-        margin-bottom: 10px;
-        border-left: 4px solid #007bff;
-    }
-    
-    .customer-item:hover {
-        background: #e9ecef;
-    }
-    
-    /* Server Items */
-    .server-item {
-        background: var(--light-bg);
-        padding: 12px 15px;
-        border-radius: 6px;
-        margin-bottom: 10px;
-    }
-    
-    /* Buttons */
-    .btn-success {
-        background-color: var(--success-color);
-        border-color: var(--success-color);
-    }
-    
-    .btn-success:hover {
-        background-color: #218838;
-        border-color: #1e7e34;
-    }
-    
-    /* Scrollbar */
-    .tables-grid::-webkit-scrollbar,
-    .customers-list::-webkit-scrollbar {
-        width: 6px;
-    }
-    
-    .tables-grid::-webkit-scrollbar-track,
-    .customers-list::-webkit-scrollbar-track {
-        background: #f1f1f1;
-        border-radius: 10px;
-    }
-    
-    .tables-grid::-webkit-scrollbar-thumb,
-    .customers-list::-webkit-scrollbar-thumb {
-        background: #888;
-        border-radius: 10px;
-    }
-    
-    .tables-grid::-webkit-scrollbar-thumb:hover,
-    .customers-list::-webkit-scrollbar-thumb:hover {
-        background: #555;
-    }
-    
-    /* Alert Styles */
-    .alert {
-        border-radius: 6px;
-        margin-bottom: 1rem;
-    }
-    
-    /* Responsive */
-    @media (max-width: 992px) {
-        .tables-grid {
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-        }
-    }
-    
-    @media (max-width: 576px) {
-        .tables-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-        
-        .host-page-title {
-            font-size: 1.5rem;
-        }
-    }
-</style>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Format phone number as user types
-        const phoneInput = document.querySelector('input[name="customer_phone_no"]');
-        if (phoneInput) {
-            phoneInput.addEventListener('input', function(e) {
-                let value = e.target.value.replace(/\D/g, '');
-                
-                if (value.length > 10) {
-                    value = value.substring(0, 10);
-                }
-                
-                let formatted = '';
-                if (value.length > 0) {
-                    formatted = '(' + value.substring(0, 3);
-                }
-                if (value.length >= 4) {
-                    formatted += ') ' + value.substring(3, 6);
-                }
-                if (value.length >= 7) {
-                    formatted += '-' + value.substring(6, 10);
-                }
-                
-                e.target.value = formatted;
-            });
-        }
-        
-        // Auto-dismiss success alerts
-        const successAlerts = document.querySelectorAll('.alert-success');
-        successAlerts.forEach(alert => {
-            setTimeout(() => {
-                const bsAlert = new bootstrap.Alert(alert);
-                bsAlert.close();
-            }, 5000);
-        });
-        
-        // HTMX event listeners for modal handling
-        document.body.addEventListener('htmx:afterSwap', function(event) {
-            // If the swap target is a modal, show it
-            if (event.detail.target.closest('.modal-body')) {
-                const modalElement = event.detail.target.closest('.modal');
-                if (modalElement) {
-                    const modal = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
-                    modal.show();
-                }
-            }
-        });
-        
-        // Close modal on successful form submission
-        document.body.addEventListener('htmx:afterRequest', function(event) {
-            if (event.detail.successful && event.detail.target.tagName === 'FORM') {
-                const modalElement = event.detail.target.closest('.modal');
-                if (modalElement) {
-                    const modal = bootstrap.Modal.getInstance(modalElement);
-                    if (modal) {
-                        modal.hide();
-                    }
-                }
-            }
-        });
-    });
+  // keep your existing small helpers only
+  document.addEventListener('DOMContentLoaded', function() {
+    const phoneInput = document.querySelector('input[name="customer_phone_no"]');
+    if (phoneInput) {
+      phoneInput.addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\D/g,'').slice(0,10);
+        let out = '';
+        if (v.length > 0) out = '(' + v.slice(0,3);
+        if (v.length >= 4) out += ') ' + v.slice(3,6);
+        if (v.length >= 7) out += '-' + v.slice(6,10);
+        e.target.value = out;
+      });
+    }
+  });
 </script>
 {% endblock %}

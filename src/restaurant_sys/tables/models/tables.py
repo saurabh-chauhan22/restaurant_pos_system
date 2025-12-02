@@ -6,6 +6,7 @@ from django.utils import timezone
 class TableStatusEnum(models.TextChoices):
     READY = "Ready", "Ready"
     SEATED = "Seated", "Seated"
+    OCCUPIED = "Occupied", "Occupied"
     CLEANED = "Cleaned", "Cleaned"
     CLOSED = "Closed", "Closed"
     MAINTENANCE = "Maintenance", "Maintenance"
