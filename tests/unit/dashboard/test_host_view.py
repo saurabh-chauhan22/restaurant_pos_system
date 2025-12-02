@@ -47,9 +47,7 @@ def test_host_view_capacity_validation(client):
         follow=True,
     )
     assert resp.status_code == 200
-    # Check for validation error (message may vary)
-    content = resp.content.decode().lower()
-    assert "seat" in content or "capacity" in content or "exceed" in content
+    assert "Number of people cannot exceed capacity" in resp.content.decode()
 
 
 @pytest.mark.django_db
