@@ -2,5 +2,5 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path("", views.orders_home, name="orders"),   # "/" will show dashboard/home.html
+    #path("", views.orders_home, name="orders"),   # "/" will show dashboard/home.html
 ]

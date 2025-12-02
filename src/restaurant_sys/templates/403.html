@@ -1,21 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Permission Denied</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 40px; text-align: center; }
-    h1 { color: #b00; }
-    a {
-      display: inline-block; margin-top: 20px; padding: 10px 20px;
-      background: #333; color: #fff; text-decoration: none; border-radius: 4px;
-    }
-    a:hover { background: #444; }
-  </style>
-</head>
-<body>
-  <h1>403 - Permission Denied</h1>
-  <p>You do not have permission to access this page.</p>
-  <a href="{% url 'dashboard:home' %}">Back to Home</a>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Permission Denied — Restaurant Management System{% endblock %}
+
+{% block page_hero %}
+<div class="page-hero">
+  <h1 class="display-5"><i class="fas fa-ban"></i> 403 — Permission Denied</h1>
+  <p class="lead mb-0">You don’t have access to this page.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-sm-10 col-md-8 col-lg-6">
+      <div class="card card-clean p-4 text-center">
+        <p class="mb-3 text-muted">
+          If you think this is a mistake, please contact your manager/admin.
+        </p>
+        <a href="{% url 'dashboard:home' %}" class="btn btn-primary btn-lg btn-pill">
+          <i class="fas fa-home me-1"></i> Back to Home
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

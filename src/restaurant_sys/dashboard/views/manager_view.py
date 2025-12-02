@@ -16,7 +16,6 @@ from dashboard.tables import InventoryTable
 __all__ = [
     "ManagerView",
     "ManagerStaffView", 
-    "ManagerOrdersView",
     "ManagerLogsView",
     "ManagerMenuView",
     "ManagerInventoryView",
@@ -31,10 +30,6 @@ __all__ = [
 class ManagerStaffView(TemplateView):
     template_name = "manager_gui/manager_staff.html"
     success_url = reverse_lazy("manager_staff")
-
-class ManagerOrdersView(TemplateView):
-    template_name = "manager_gui/manager_order.html"
-    success_url = reverse_lazy("manager_order")
 
 class ManagerLogsView(TemplateView):
     template_name = "manager_gui/manager_logs.html"
@@ -84,23 +79,19 @@ class MenuItemDeleteView(DeleteView):
         messages.success(request, f'Menu item "{menu_item.name}" deleted successfully!')
         return super().delete(request, *args, **kwargs)
 
-@method_decorator(has_permission_decorator('modify_menu'), name='dispatch')
+@method_decorator(has_permission_decorator("modify_menu"), name="dispatch")
 class ManagerInventoryView(SingleTableView):
     model = Inventory
     table_class = InventoryTable
     template_name = "manager_gui/manager_inventory.html"
-    context_object_name = 'inventory_items'
     paginate_by = 10
 
     def get_queryset(self):
-        queryset = Inventory.objects.all()
-        return queryset.order_by('ingredient_name')
+        # No FK to menu_item on Inventory, so just order by ingredient_name
+        return Inventory.objects.order_by("ingredient_name")
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        return context
 
-@method_decorator(has_permission_decorator('modify_menu'), name='dispatch')
+@method_decorator(has_permission_decorator("modify_menu"), name="dispatch")
 class InventoryCreateView(CreateView):
     model = Inventory
     form_class = InventoryForm
@@ -108,10 +99,12 @@ class InventoryCreateView(CreateView):
     success_url = reverse_lazy("dashboard:manager_inventory")
 
     def form_valid(self, form):
+        resp = super().form_valid(form)
         messages.success(self.request, f'Inventory item "{form.instance.ingredient_name}" created successfully!')
-        return super().form_valid(form)
+        return resp
 
-@method_decorator(has_permission_decorator('modify_menu'), name='dispatch')
+
+@method_decorator(has_permission_decorator("modify_menu"), name="dispatch")
 class InventoryUpdateView(UpdateView):
     model = Inventory
     form_class = InventoryForm
@@ -119,16 +112,18 @@ class InventoryUpdateView(UpdateView):
     success_url = reverse_lazy("dashboard:manager_inventory")
 
     def form_valid(self, form):
+        resp = super().form_valid(form)
         messages.success(self.request, f'Inventory item "{form.instance.ingredient_name}" updated successfully!')
-        return super().form_valid(form)
+        return resp
 
-@method_decorator(has_permission_decorator('modify_menu'), name='dispatch')
+
+@method_decorator(has_permission_decorator("modify_menu"), name="dispatch")
 class InventoryDeleteView(DeleteView):
     model = Inventory
     template_name = "manager_gui/inventory_confirm_delete.html"
     success_url = reverse_lazy("dashboard:manager_inventory")
 
     def delete(self, request, *args, **kwargs):
-        inventory_item = self.get_object()
-        messages.success(request, f'Inventory item "{inventory_item.ingredient_name}" deleted successfully!')
+        obj = self.get_object()
+        messages.success(request, f'Inventory item "{obj.ingredient_name}" deleted successfully!')
         return super().delete(request, *args, **kwargs)

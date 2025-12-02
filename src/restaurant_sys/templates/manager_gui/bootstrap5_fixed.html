@@ -1,0 +1,137 @@
+{% load django_tables2 %}
+
+<style>
+  .mgr-table           { font-size:.95rem; table-layout:fixed; width:100%; }
+  .mgr-table thead th   {
+    vertical-align:middle; white-space:nowrap; text-align:center;
+    padding:.70rem .70rem; border:0 !important; font-weight:700; font-size:1rem;
+    letter-spacing:.3px; color:#212529;
+  }
+  .mgr-table thead th.col-name-h { text-align:left; padding-left:1rem; }
+
+  .mgr-table tbody td  { vertical-align:middle; padding:.60rem .70rem; border:0 !important; text-align:center; }
+  .mgr-table tbody td.col-name { text-align:left; padding-left:1rem; }
+
+  .mgr-table tbody tr:nth-of-type(odd)  { background:#c8ceda; }
+  .mgr-table tbody tr:nth-of-type(even) { background:#ffffff; }
+  .mgr-table tbody tr { border-bottom:1px solid #e5e7eb; }
+
+  .mgr-table.table-hover tbody tr:hover { background:#eef1f6; }
+
+  th.actions-col, td.actions-col { width:130px; text-align:center; }
+  .btn.btn-icon-sm { padding:.28rem .45rem; line-height:1; border-radius:.5rem; }
+
+  .badge { font-size:.75rem; padding:.35rem .6rem; border-radius:.55rem; }
+
+  .sort-link { color:#0d6efd; text-decoration:none; }
+  .sort-link:hover { text-decoration:underline; }
+  .sort-indicator { font-size:.75rem; margin-left:.20rem; vertical-align:middle; color:#0d6efd; }
+</style>
+
+<div class="table-responsive">
+  <table
+    class="table table-borderless table-hover align-middle mgr-table{% if table.attrs.class %} {{ table.attrs.class }}{% endif %}"
+    {% for attr, val in table.attrs.items %}{% if attr != 'class' %} {{ attr }}="{{ val }}"{% endif %}{% endfor %}
+  >
+
+    {# Only lock widths for the 8-column MENU table #}
+    {% if table.attrs.data_colgroup == 'menu8' %}
+      <colgroup>
+        <!-- Sr.No. | Name | Category | Price | Available count | Tags | Is available | Actions -->
+        <col style="width: 6%">
+        <col style="width: 22%">
+        <col style="width: 14%">
+        <col style="width: 10%">
+        <col style="width: 14%">
+        <col style="width: 12%">
+        <col style="width: 10%">
+        <col style="width: 12%">
+      </colgroup>
+    {% endif %}
+
+    <thead>
+      <tr>
+        {% for column in table.columns %}
+          <th
+            class="
+              {% if column.column.name == 'name' or column.column.name == 'ingredient_name' %}col-name-h{% endif %}
+              {% if column.column.verbose_name == 'Actions' %}actions-col{% endif %}
+              {{ column.attrs.th.class|default:'' }}
+            "
+          >
+            {% if column.orderable %}
+              <a class="sort-link"
+                 href="{% querystring table.prefixed_order_by_field=column.order_by_alias.next %}">
+                 {{ column.header }}
+                 {% if column.is_ordered %}
+                   <span class="sort-indicator">
+                     {% if column.order_by.is_descending %}▼{% else %}▲{% endif %}
+                   </span>
+                 {% endif %}
+              </a>
+            {% else %}
+              {{ column.header }}
+            {% endif %}
+          </th>
+        {% endfor %}
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for row in table.page.object_list|default:table.rows %}
+        <tr>
+          {% for column, cell in row.items %}
+            <td
+              class="
+                {% if column.column.name == 'name' or column.column.name == 'ingredient_name' %}col-name{% endif %}
+                {% if column.column.verbose_name == 'Actions' %}actions-col{% endif %}
+                {{ column.attrs.td.class|default:'' }}
+              "
+            >
+              {{ cell }}
+            </td>
+          {% endfor %}
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="{{ table.columns|length }}" class="text-center text-muted py-4">No items.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if table.page and table.paginator.num_pages > 1 %}
+    <div class="d-flex justify-content-between align-items-center mt-2">
+      <div class="text-muted small">
+        Showing {{ table.page.start_index }}–{{ table.page.end_index }} of {{ table.paginator.count }}
+      </div>
+      <nav aria-label="Pagination">
+        <ul class="pagination pagination-sm mb-0">
+          {% if table.page.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="{% querystring table.prefixed_page_field=table.page.previous_page_number %}">Prev</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">Prev</span></li>
+          {% endif %}
+
+          {% for p in table.paginator.page_range %}
+            {% if p == table.page.number %}
+              <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+            {% else %}
+              <li class="page-item"><a class="page-link" href="{% querystring table.prefixed_page_field=p %}">{{ p }}</a></li>
+            {% endif %}
+          {% endfor %}
+
+          {% if table.page.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="{% querystring table.prefixed_page_field=table.page.next_page_number %}">Next</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">Next</span></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  {% endif %}
+</div>
