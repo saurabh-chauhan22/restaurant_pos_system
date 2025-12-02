@@ -1,133 +1,808 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Payments — Restaurant Management System{% endblock %}
+{% block title %}Payment Processing - Restaurant Management System{% endblock %}
 
-{% block page_hero %}
-<div class="page-hero">
-  <h1 class="display-6"><i class="fas fa-credit-card me-2"></i>Payments</h1>
-  <p class="lead mb-0">Take payment and close out the table</p>
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <h1 class="payment-page-title text-center mb-4">Payment Processing</h1>
+    <div class="visually-hidden">payments page</div>
+
+    <div class="row g-4">
+        <!-- Left Column: Payment Form -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="card-title h4 mb-4">Process Payment</h2>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" action="{% url 'payments' %}" novalidate id="paymentForm">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.customer.id_for_label }}" class="form-label">
+                                Customer:
+                            </label>
+                            {{ form.customer }}
+                            {% if form.customer.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.customer.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted d-block mt-1">
+                                Select the customer for this payment
+                            </small>
+                        </div>
+
+                                <div class="mb-3">
+            <label class="form-label">Orders:</label>
+            <div class="orders-selection-container p-3 border rounded bg-light">
+                <p class="text-muted small mb-2">Select orders to include in this payment:</p>
+                <div id="ordersCheckboxes">
+                {% for order in form.fields.orders.queryset %}
+                    <div class="form-check mb-2 p-2 border rounded bg-white">
+                        <input type="checkbox"
+                               name="orders"
+                               value="{{ order.id }}"
+                               class="form-check-input order-checkbox"
+                               id="order_{{ order.id }}"
+                               data-subtotal="{{ order.calculate_subtotal }}">
+                        <label class="form-check-label w-100" for="order_{{ order.id }}">
+                            <details class="order-details">
+                                <summary>
+                                    <strong>Order #{{ order.number }}</strong> — ${{ order.calculate_subtotal|floatformat:2 }}
+                                </summary>
+                                <ul class="mb-0 ps-3">
+                                    {% for item in order.items.all %}
+                                        <li>
+                                            {{ item.menu_item.name }} × {{ item.quantity }}
+                                            — ${{ item.get_total_price|floatformat:2 }}
+                                            <br>
+                                            <small class="text-muted">{{ item.get_chef_instructions }}</small>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </details>
+                        </label>
+                    </div>
+    {% endfor %}
+</div>
+
+
+            </div>
+            {% if form.orders.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.orders.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+</div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.subtotal.id_for_label }}" class="form-label">
+                                    Subtotal:
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    {{ form.subtotal }}
+                                </div>
+                                {% if form.subtotal.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.subtotal.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted d-block mt-1">
+                                    Sum of all selected orders
+                                </small>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.tax.id_for_label }}" class="form-label">
+                                    Tax:
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    {{ form.tax }}
+                                </div>
+                                {% if form.tax.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in form.tax.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted d-block mt-1">
+                                    Calculated tax amount
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.gratuity.id_for_label }}" class="form-label">
+                                Gratuity (Tip):
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                {{ form.gratuity }}
+                            </div>
+                            {% if form.gratuity.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.gratuity.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="btn-group w-100 mt-2" role="group" aria-label="Tip percentages">
+                                <button type="button" class="btn btn-outline-secondary tip-btn" data-tip="15">15%</button>
+                                <button type="button" class="btn btn-outline-secondary tip-btn" data-tip="18">18%</button>
+                                <button type="button" class="btn btn-outline-secondary tip-btn" data-tip="20">20%</button>
+                                <button type="button" class="btn btn-outline-secondary tip-btn" data-tip="25">25%</button>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label d-block">Total Amount:</label>
+                            <div class="total-display">
+                                $<span id="totalAmount">0.00</span>
+                            </div>
+                            <small class="form-text text-muted">
+                                Subtotal + Tax + Gratuity
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.method.id_for_label }}" class="form-label">
+                                Payment Method:
+                            </label>
+                            {{ form.method }}
+                            {% if form.method.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.method.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4" id="transactionIdContainer" style="display: none;">
+                            <label for="{{ form.transaction_id.id_for_label }}" class="form-label">
+                                Transaction ID:
+                            </label>
+                            {{ form.transaction_id }}
+                            {% if form.transaction_id.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.transaction_id.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted d-block mt-1">
+                                External transaction reference (optional)
+                            </small>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 py-3">
+                            <i class="fas fa-check-circle"></i> Process Payment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Recent Payments & Summary -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="card-title h4 mb-3">Payment Summary</h2>
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Today's Payments</div>
+                            <div class="stat-value">{{ todays_payment_count|default:0 }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="card-title h4 mb-3">Recent Payments</h2>
+
+                    {% if recent_payments %}
+                        <div class="payments-list">
+                            {% for payment in recent_payments %}
+                                <div class="payment-item">
+                                    <div class="payment-header">
+                                        <strong>Payment #{{ payment.id }}</strong>
+                                        <span class="payment-method-badge {{ payment.method }}">
+                                            {{ payment.get_method_display }}
+                                        </span>
+                                    </div>
+                                    <div class="payment-details">
+                                        <div class="payment-customer">
+                                            <i class="fas fa-user"></i> {{ payment.customer.customer_name }}
+                                        </div>
+                                        <div class="payment-orders">
+                                            <i class="fas fa-receipt"></i> {{ payment.orders.count }} order(s)
+                                        </div>
+                                        <div class="payment-amount">
+                                            <i class="fas fa-dollar-sign"></i> ${{ payment.total }}
+                                        </div>
+                                        <div class="payment-time">
+                                            <i class="fas fa-clock"></i> {{ payment.paid_at|date:"M d, Y g:i A" }}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">No recent payments</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+
 </div>
 {% endblock %}
 
-{% block content %}
-<div class="container">
+{% block extra_css %}
+<style>
+    :root {
+        --primary-color: #3b5266;
+        --success-color: #28a745;
+        --warning-color: #ffc107;
+        --danger-color: #dc3545;
+        --info-color: #17a2b8;
+        --light-bg: #f8f9fa;
+        --border-color: #dee2e6;
+        --cash-color: #27ae60;
+        --credit-color: #3498db;
+        --debit-color: #9b59b6;
+        --mobile-color: #e74c3c;
+    }
 
-  {# Optional context from querystring: ?table=1 #}
-  {% with table_id=request.GET.table %}
-  <div class="card card-clean shadow-sm mb-4">
-    <div class="card-body d-flex flex-wrap justify-content-between align-items-center">
-      <div class="mb-2">
-        <h5 class="mb-1">
-          {% if table_id %}
-            <i class="fas fa-chair me-2"></i>Table {{ table_id }}
-          {% else %}
-            <i class="fas fa-receipt me-2"></i>Choose a table to pay
-          {% endif %}
-        </h5>
-        <div class="text-muted small">
-          {% if table_id %}
-            Review the subtotal and collect payment.
-          {% else %}
-            Tip: from the Waiter “Order Management” page, click <em>Pay Subtotal</em>.
-          {% endif %}
-        </div>
-      </div>
+    body {
+        background-color: var(--light-bg);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
 
-      <div class="text-end">
-        <span class="badge bg-primary fs-6">
-          Subtotal: $
-          {% if subtotal %}{{ subtotal|floatformat:2 }}{% else %}—{% endif %}
-        </span>
-      </div>
-    </div>
-  </div>
-  {% endwith %}
+    .payment-page-title {
+        color: var(--primary-color);
+        font-weight: 600;
+        font-size: 2rem;
+    }
 
-  {# Payment methods card #}
-  <div class="row g-4">
-    <div class="col-12 col-lg-8">
-      <div class="card card-clean shadow-sm">
-        <div class="card-header bg-primary text-white">
-          <h6 class="mb-0"><i class="fas fa-wallet me-2"></i>Payment Method</h6>
-        </div>
-        <div class="card-body">
-          <div class="d-flex flex-wrap gap-2 mb-3">
-            <button class="btn btn-outline-primary btn-pill">
-              <i class="fas fa-credit-card me-1"></i> Card
-            </button>
-            <button class="btn btn-outline-secondary btn-pill">
-              <i class="fas fa-cash-register me-1"></i> Cash
-            </button>
-            <button class="btn btn-outline-success btn-pill">
-              <i class="fas fa-mobile-alt me-1"></i> Apple/Google Pay
-            </button>
-            <button class="btn btn-outline-info btn-pill">
-              <i class="fas fa-file-invoice-dollar me-1"></i> Split Bill
-            </button>
-          </div>
+    /* Card Styles */
+    .card {
+        border: none;
+        border-radius: 8px;
+        background: white;
+    }
 
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label">Tip</label>
-              <div class="input-group">
-                <span class="input-group-text">%</span>
-                <input type="number" class="form-control" placeholder="e.g. 18">
-              </div>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Discount</label>
-              <div class="input-group">
-                <span class="input-group-text">$</span>
-                <input type="number" class="form-control" placeholder="0.00" step="0.01">
-              </div>
-            </div>
-          </div>
+    .card-title {
+        color: var(--primary-color);
+        font-weight: 600;
+    }
 
-          <hr>
+    /* Form Styles */
+    .form-label {
+        color: #495057;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
 
-          <div class="d-flex justify-content-end gap-2">
-            <a href="{% url 'dashboard:waiter_orders' %}" class="btn btn-outline-secondary btn-pill">
-              <i class="fas fa-arrow-left me-1"></i> Back
-            </a>
-            <button class="btn btn-success btn-pill">
-              <i class="fas fa-check me-1"></i> Complete Payment
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    .form-control, .form-select {
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        padding: 0.625rem 0.75rem;
+    }
 
-    {# Right summary panel (safe even without backend subtotal) #}
-    <div class="col-12 col-lg-4">
-      <div class="card card-clean shadow-sm">
-        <div class="card-header bg-dark text-white">
-          <h6 class="mb-0"><i class="fas fa-clipboard-list me-2"></i>Summary</h6>
-        </div>
-        <div class="card-body">
-          <div class="d-flex justify-content-between mb-2">
-            <span>Subtotal</span>
-            <strong>${% if subtotal %}{{ subtotal|floatformat:2 }}{% else %}—{% endif %}</strong>
-          </div>
-          <div class="d-flex justify-content-between mb-2">
-            <span>Tax</span>
-            <strong>—</strong>
-          </div>
-          <div class="d-flex justify-content-between mb-2">
-            <span>Tip</span>
-            <strong>—</strong>
-          </div>
-          <hr class="my-2">
-          <div class="d-flex justify-content-between">
-            <span class="fw-semibold">Total Due</span>
-            <span class="fw-bold fs-5">—</span>
-          </div>
-          <div class="text-muted small mt-2">
-            * Real totals will appear when your payments view supplies them.
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+    .form-control:focus, .form-select:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+    }
 
-</div>
+    /* Orders Selection Container */
+    .orders-selection-container {
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    #ordersCheckboxes .form-check {
+        padding: 8px;
+        margin-bottom: 5px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+
+    #ordersCheckboxes .form-check:hover {
+        background-color: #e9ecef;
+    }
+
+    /* Tip Buttons */
+    .tip-btn {
+        flex: 1;
+    }
+
+    .tip-btn.active {
+        background-color: var(--success-color);
+        color: white;
+        border-color: var(--success-color);
+    }
+
+    /* Total Display */
+    .total-display {
+        background: linear-gradient(135deg, var(--success-color), #20c997);
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        font-size: 2rem;
+        font-weight: bold;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        margin-bottom: 10px;
+    }
+        .order-details summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: #3b5266;
+    }
+    .order-details ul {
+        margin: 8px 0 0 20px;
+        padding-left: 10px;
+        list-style: disc;
+    }
+    .order-details li {
+        margin-bottom: 4px;
+        color: #495057;
+    }
+
+    /* Summary Stats */
+    .summary-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+    }
+
+    .stat-item {
+        background: var(--light-bg);
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: #6c757d;
+        margin-bottom: 8px;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+        font-weight: bold;
+        color: var(--primary-color);
+    }
+
+    /* Payments List */
+    .payments-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .payment-item {
+        background: var(--light-bg);
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        border-left: 4px solid var(--success-color);
+        transition: all 0.3s ease;
+    }
+
+    .payment-item:hover {
+        background: #e9ecef;
+        transform: translateX(5px);
+    }
+
+    .payment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .payment-method-badge {
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    .payment-method-badge.cash {
+        background-color: var(--cash-color);
+    }
+
+    .payment-method-badge.credit_card {
+        background-color: var(--credit-color);
+    }
+
+    .payment-method-badge.debit_card {
+        background-color: var(--debit-color);
+    }
+
+    .payment-method-badge.mobile_payment {
+        background-color: var(--mobile-color);
+    }
+
+    .payment-details {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        font-size: 0.875rem;
+    }
+
+    .payment-details > div {
+        color: #495057;
+    }
+
+    .payment-details i {
+        color: var(--primary-color);
+        margin-right: 5px;
+    }
+
+    .payment-amount {
+        font-weight: 600;
+        color: var(--success-color) !important;
+    }
+
+    /* Method Stats Cards */
+    .method-stat-card {
+        background: white;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+    .method-stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .method-stat-card.cash {
+        border-color: var(--cash-color);
+    }
+
+    .method-stat-card.cash:hover {
+        background: linear-gradient(to bottom, #ffffff, #f0fff4);
+    }
+
+    .method-stat-card.credit {
+        border-color: var(--credit-color);
+    }
+
+    .method-stat-card.credit:hover {
+        background: linear-gradient(to bottom, #ffffff, #f0f8ff);
+    }
+
+    .method-stat-card.debit {
+        border-color: var(--debit-color);
+    }
+
+    .method-stat-card.debit:hover {
+        background: linear-gradient(to bottom, #ffffff, #f9f0ff);
+    }
+
+    .method-stat-card.mobile {
+        border-color: var(--mobile-color);
+    }
+
+    .method-stat-card.mobile:hover {
+        background: linear-gradient(to bottom, #ffffff, #fff5f5);
+    }
+
+    .method-icon {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+    }
+
+    .method-stat-card.cash .method-icon {
+        color: var(--cash-color);
+    }
+
+    .method-stat-card.credit .method-icon {
+        color: var(--credit-color);
+    }
+
+    .method-stat-card.debit .method-icon {
+        color: var(--debit-color);
+    }
+
+    .method-stat-card.mobile .method-icon {
+        color: var(--mobile-color);
+    }
+
+    .method-label {
+        font-size: 0.875rem;
+        color: #6c757d;
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+
+    .method-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--primary-color);
+        margin-bottom: 5px;
+    }
+
+    .method-count {
+        font-size: 0.75rem;
+        color: #6c757d;
+    }
+
+    /* Buttons */
+    .btn-success {
+        background-color: var(--success-color);
+        border-color: var(--success-color);
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .btn-success:hover {
+        background-color: #218838;
+        border-color: #1e7e34;
+    }
+
+    .btn-success i {
+        margin-right: 8px;
+    }
+
+    /* Scrollbar */
+    .payments-list::-webkit-scrollbar,
+    .orders-selection-container::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .payments-list::-webkit-scrollbar-track,
+    .orders-selection-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .payments-list::-webkit-scrollbar-thumb,
+    .orders-selection-container::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 10px;
+    }
+
+    .payments-list::-webkit-scrollbar-thumb:hover,
+    .orders-selection-container::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+
+    /* Alert Styles */
+    .alert {
+        border-radius: 6px;
+        margin-bottom: 1rem;
+    }
+
+    /* Input Group */
+    .input-group-text {
+        background-color: #e9ecef;
+        border: 1px solid var(--border-color);
+        font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .summary-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 576px) {
+        .payment-page-title {
+            font-size: 1.5rem;
+        }
+
+        .total-display {
+            font-size: 1.5rem;
+            padding: 15px;
+        }
+
+        .summary-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .payment-details {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('paymentForm');
+        const subtotalInput = document.querySelector('input[name="subtotal"]');
+        const taxInput = document.querySelector('input[name="tax"]');
+        const gratuityInput = document.querySelector('input[name="gratuity"]');
+        const totalDisplay = document.getElementById('totalAmount');
+        const tipButtons = document.querySelectorAll('.tip-btn');
+        const methodSelect = document.querySelector('select[name="method"]');
+        const transactionIdContainer = document.getElementById('transactionIdContainer');
+
+        // Calculate and update total
+        function updateTotal() {
+            const subtotal = parseFloat(subtotalInput.value) || 0;
+            const tax = parseFloat(taxInput.value) || 0;
+            const gratuity = parseFloat(gratuityInput.value) || 0;
+            const total = subtotal + tax + gratuity;
+            totalDisplay.textContent = total.toFixed(2);
+        }
+        // === ORDER CHECKBOX AUTO-CALC ===
+        const orderCheckboxes = document.querySelectorAll('.order-checkbox');
+        const TAX_RATE = 0.07;
+
+        function updateSubtotalAndTax() {
+            let subtotal = 0;
+            orderCheckboxes.forEach(cb => {
+                if (cb.checked) {
+                    const subtotalValue = parseFloat(cb.dataset.subtotal || 0);
+                    subtotal += subtotalValue;
+                }
+            });
+            subtotalInput.value = subtotal.toFixed(2);
+            const taxAmount = subtotal * TAX_RATE;
+            taxInput.value = taxAmount.toFixed(2);
+            updateTotal();
+        }
+
+// Attach listeners
+orderCheckboxes.forEach(cb => cb.addEventListener('change', updateSubtotalAndTax));
+
+
+        // Listen for changes in amount inputs
+        if (subtotalInput) subtotalInput.addEventListener('input', updateTotal);
+        if (taxInput) taxInput.addEventListener('input', updateTotal);
+        if (gratuityInput) gratuityInput.addEventListener('input', updateTotal);
+
+        // Tip percentage buttons
+        tipButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons
+                tipButtons.forEach(btn => btn.classList.remove('active'));
+                // Add active class to clicked button
+                this.classList.add('active');
+
+                const tipPercent = parseInt(this.dataset.tip);
+                const subtotal = parseFloat(subtotalInput.value) || 0;
+                const tipAmount = (subtotal * tipPercent / 100).toFixed(2);
+
+                if (gratuityInput) {
+                    gratuityInput.value = tipAmount;
+                    updateTotal();
+                }
+            });
+        });
+
+        // Show/hide transaction ID field based on payment method
+        if (methodSelect) {
+            methodSelect.addEventListener('change', function() {
+                const method = this.value;
+                if (method === 'credit_card' || method === 'debit_card' || method === 'mobile_payment') {
+                    transactionIdContainer.style.display = 'block';
+                } else {
+                    transactionIdContainer.style.display = 'none';
+                }
+            });
+
+            // Trigger on page load
+            methodSelect.dispatchEvent(new Event('change'));
+        }
+
+        // Format currency inputs
+        function formatCurrencyInput(input) {
+            input.addEventListener('blur', function() {
+                const value = parseFloat(this.value) || 0;
+                this.value = value.toFixed(2);
+                updateTotal();
+            });
+        }
+
+        if (subtotalInput) formatCurrencyInput(subtotalInput);
+        if (taxInput) formatCurrencyInput(taxInput);
+        if (gratuityInput) formatCurrencyInput(gratuityInput);
+
+        // Auto-dismiss success alerts
+        const successAlerts = document.querySelectorAll('.alert-success');
+        successAlerts.forEach(alert => {
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+
+        // Calculate tax automatically (assuming 8.5% tax rate - adjust as needed)
+        if (subtotalInput && taxInput) {
+            subtotalInput.addEventListener('blur', function() {
+                const subtotal = parseFloat(this.value) || 0;
+                const taxRate = 0.085; // 8.5% tax rate
+                const taxAmount = (subtotal * taxRate).toFixed(2);
+                taxInput.value = taxAmount;
+                updateTotal();
+            });
+        }
+
+        // Initial total calculation
+        updateTotal();
+
+        // Customer selection change handler (for future AJAX order loading)
+        // Customer selection - submit form to reload with orders
+        const customerSelect = document.querySelector('select[name="customer"]');
+        const paymentForm = document.getElementById('paymentForm');
+
+        if (customerSelect && paymentForm) {
+            customerSelect.addEventListener('change', function() {
+                if (this.value) {
+
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('customer', this.value);
+                    window.location.href = url.toString();
+                }
+            });
+        }
+
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const customerParam = urlParams.get('customer');
+        if (customerParam && customerSelect) {
+            customerSelect.value = customerParam;
+        }
+
+
+        form.addEventListener('submit', function(e) {
+            const subtotal = parseFloat(subtotalInput.value) || 0;
+            const tax = parseFloat(taxInput.value) || 0;
+
+            if (subtotal <= 0) {
+                e.preventDefault();
+                alert('Subtotal must be greater than zero');
+                subtotalInput.focus();
+                return false;
+            }
+
+            if (tax < 0) {
+                e.preventDefault();
+                alert('Tax cannot be negative');
+                taxInput.focus();
+                return false;
+            }
+
+            return true;
+        });
+    });
+</script>
 {% endblock %}

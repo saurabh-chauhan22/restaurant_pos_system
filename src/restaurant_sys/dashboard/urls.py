@@ -36,6 +36,7 @@ urlpatterns = [
     # Waiter
     path("waiter/", WaiterView.as_view(), name="waiter_view"),
     path("waiter-orders/", WaiterOrdersView.as_view(), name="waiter_orders"),
+    path("manager/orders/", WaiterOrdersView.as_view(), name="manager_orders"),
 
     # Manager main sections
     path("manager/", ManagerMenuView.as_view(), name="manager_view"),
