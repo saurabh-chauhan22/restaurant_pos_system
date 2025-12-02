@@ -28,8 +28,9 @@ class WaiterView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         
-        # Get the number of extra forms from session (default to 1)
-        extra_forms = self.request.session.get('order_extra_forms', 1)
+        # Reset to 1 form on fresh page load (forms are now added dynamically via JS)
+        self.request.session['order_extra_forms'] = 1
+        extra_forms = 1
                 
         DynamicOrderItemFormSet = inlineformset_factory(
             Order,
@@ -49,7 +50,7 @@ class WaiterView(TemplateView):
         # Get menu items for display
         context['menu_items'] = MenuItem.objects.filter(available_count__gt=0)
         
-        # Get customers for dropdown
+        # Get customers for dropdown (with their table assignments for JS auto-population)
         context['customers'] = Customer.objects.filter(
             customer_table_no__isnull=False
         ).select_related('customer_table_no')
