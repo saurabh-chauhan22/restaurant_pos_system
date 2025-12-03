@@ -51,6 +51,9 @@
                     {% if request.user.is_authenticated and request.user|has_role:'manager' %}
                     <li><a href="{% url 'dashboard:manager_view' %}">Manager</a></li>
                     {% endif %}
+                    {% if request.user.is_authenticated and request.user|has_role:'owner' %}
+                    <li><a href="{% url 'dashboard:owner_dashboard' %}">Owner</a></li>
+                    {% endif %}
                     {% if request.user.is_authenticated and request.user|can:'create_account' %}
                     <li><a href="{% url 'auth:signup' %}">Create User</a></li>
                     {% endif %}
