@@ -84,6 +84,6 @@ class MenuItemForm(forms.ModelForm):
                     Column('allows_cooking_preference'),
                 ),
             ),
-            Submit('submit', 'Save Menu Item', css_class='btn btn-primary')
+    
         )
 
