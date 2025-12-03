@@ -33,6 +33,7 @@ db.sqlite3-journal
 /media
 /staticfiles
 /static_root
+/static/**
 
 # Testing
 .pytest_cache/

@@ -121,37 +121,41 @@ class ProjectConfigParser:
     def get_database_config(self):
         """
         Get database configuration as a dictionary.
-        
+
         Returns:
-            Dictionary containing database configuration
+         dict: Django DATABASES['default'] configuration
         """
-        engine = self.get('DATABASE', 'ENGINE', 'sqlite3')
-        
-        # Map engine names to Django database backends
+        # Read ENGINE from [DATABASE] section (postgresql / sqlite3 / mysql / oracle)
+        engine = self.get("DATABASE", "ENGINE", "sqlite3")
+
+        # Map short names to Django backends
         engine_mapping = {
-            'postgresql': 'django.db.backends.postgresql',
-            'mysql': 'django.db.backends.mysql',
-            'sqlite3': 'django.db.backends.sqlite3',
-            'oracle': 'django.db.backends.oracle',
+            "postgresql": "django.db.backends.postgresql",
+            "mysql": "django.db.backends.mysql",
+            "sqlite3": "django.db.backends.sqlite3",
+            "oracle": "django.db.backends.oracle",
         }
-        
-        django_engine = engine_mapping.get(engine.lower(), 'django.db.backends.sqlite3')
-        
+
+        django_engine = engine_mapping.get(engine.lower(), "django.db.backends.sqlite3")
+
+        # Base config (always has ENGINE + NAME)
         config = {
-            'ENGINE': django_engine,
-            'NAME': self.get('DATABASE', 'NAME', 'db.sqlite3'),
+            "ENGINE": django_engine,
+            # NAME will come from your .conf; default only matters if missing
+            "NAME": self.get("DATABASE", "NAME", "db.sqlite3"),
         }
-        
-        # Add additional database settings if not SQLite
-        if django_engine != 'django.db.backends.sqlite3':
+
+        # For non-SQLite, add USER/PASSWORD/HOST/PORT
+        if django_engine != "django.db.backends.sqlite3":
             config.update({
-                'USER': self.get('DATABASE', 'USER', ''),
-                'PASSWORD': self.get('DATABASE', 'PASSWORD', ''),
-                'HOST': self.get('DATABASE', 'HOST', 'localhost'),
-                'PORT': self.get('DATABASE', 'PORT', ''),
+                "USER": self.get("DATABASE", "USER", ""),
+                "PASSWORD": self.get("DATABASE", "PASSWORD", ""),
+                "HOST": self.get("DATABASE", "HOST", "localhost"),
+                "PORT": self.get("DATABASE", "PORT", "5432"),
             })
-        
+
         return config
+
     
     def get_logging_config(self):
         """
