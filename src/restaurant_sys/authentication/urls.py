@@ -26,3 +26,12 @@ urlpatterns = [
     path("signup/", views.EmployeeSignupView.as_view(), name="signup"),
     #path("logout/", LogoutView.as_view(), name="logout"),
 ]
+
+
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib.staticfiles.urls import staticfiles_urlpatterns
+
+if settings.DEBUG:
+    # Serve static from STATICFILES_DIRS and app 'static' folders
+    urlpatterns += staticfiles_urlpatterns()
