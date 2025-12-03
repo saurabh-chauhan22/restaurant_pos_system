@@ -250,11 +250,12 @@ header nav ul li a:hover {
     right: 5px;
     display: flex;
     gap: 2px;
-    opacity: 0;
+    opacity: 1;
+    z-index: 10;
     transition: opacity 0.3s ease;
 }
 
-.table:hover .table-actions {
+.table-item:hover .table-actions {
     opacity: 1;
 }
 
@@ -426,11 +427,12 @@ header nav ul li a:hover {
     right: 8px;
     display: flex;
     gap: 4px;
-    opacity: 0;
+    opacity: 1;
+    z-index: 10;
     transition: opacity 0.3s ease;
 }
 
-.table:hover .table-actions {
+.table-item:hover .table-actions {
     opacity: 1;
 }
 
@@ -942,18 +944,6 @@ body {
     font-size: 0.875rem;
     color: #6c757d;
     margin-bottom: 8px;
-}
-
-.table-actions {
-    display: flex;
-    gap: 5px;
-    justify-content: center;
-    margin-top: 10px;
-}
-
-.table-actions .btn {
-    padding: 4px 8px;
-    font-size: 0.875rem;
 }
 
 /* Customer Items */

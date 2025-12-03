@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipt #{{ receipt.receipt_number }}</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.4;
+      max-width: 300px;
+      margin: 20px auto;
+      padding: 20px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      border-bottom: 2px dashed #000;
+      padding-bottom: 10px;
+    }
+    
+    .header h1 {
+      font-size: 18px;
+      margin-bottom: 5px;
+    }
+    
+    .header p {
+      font-size: 11px;
+      margin: 2px 0;
+    }
+    
+    .section {
+      margin: 15px 0;
+      padding: 10px 0;
+      border-bottom: 1px dashed #ccc;
+    }
+    
+    .section:last-of-type {
+      border-bottom: 2px dashed #000;
+    }
+    
+    .row {
+      display: flex;
+      justify-content: space-between;
+      margin: 3px 0;
+    }
+    
+    .label {
+      font-weight: bold;
+    }
+    
+    .items-table {
+      width: 100%;
+      margin: 10px 0;
+    }
+    
+    .item-row {
+      margin: 5px 0;
+    }
+    
+    .item-name {
+      font-weight: bold;
+    }
+    
+    .item-details {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+    
+    .item-instructions {
+      font-size: 10px;
+      font-style: italic;
+      color: #666;
+      margin-left: 10px;
+    }
+    
+    .totals {
+      margin-top: 10px;
+    }
+    
+    .totals .row {
+      margin: 5px 0;
+    }
+    
+    .total-line {
+      font-weight: bold;
+      font-size: 14px;
+      padding-top: 5px;
+      border-top: 1px solid #000;
+    }
+    
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 11px;
+    }
+    
+    .print-button {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    @media print {
+      body {
+        margin: 0;
+        padding: 10px;
+      }
+      
+      .print-button {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Print Button (hidden when printing) -->
+  <button class="print-button" onclick="window.print()">🖨️ Print Receipt</button>
+  
+  <!-- Header -->
+  <div class="header">
+    <h1>RESTAURANT POS SYSTEM</h1>
+    <p>Thank you for your visit!</p>
+  </div>
+  
+  <!-- Receipt Info -->
+  <div class="section">
+    <div class="row">
+      <span class="label">Receipt #:</span>
+      <span>{{ receipt.receipt_number }}</span>
+    </div>
+    <div class="row">
+      <span class="label">Date:</span>
+      <span>{{ receipt.created_at|date:"m/d/Y g:i A" }}</span>
+    </div>
+    <div class="row">
+      <span class="label">Customer:</span>
+      <span>{{ receipt.payment.customer.customer_name }}</span>
+    </div>
+    {% if receipt.payment.customer.customer_table_no %}
+    <div class="row">
+      <span class="label">Table:</span>
+      <span>{{ receipt.payment.customer.customer_table_no.table_number }}</span>
+    </div>
+    {% endif %}
+  </div>
+  
+  <!-- Order Items -->
+  <div class="section">
+    <div class="label" style="margin-bottom: 10px;">ORDER DETAILS</div>
+    {% for order_payment in receipt.payment.orders.all %}
+      <div style="margin-bottom: 15px;">
+        <div class="label" style="font-size: 11px; margin-bottom: 5px;">
+          Order #{{ order_payment.order.number }}
+        </div>
+        <div class="items-table">
+          {% for item in order_payment.order.items.all %}
+            <div class="item-row">
+              <div class="item-name">{{ item.menu_item.name }}</div>
+              <div class="item-details">
+                <span>{{ item.quantity }} x ${{ item.menu_item.price }}</span>
+                <span>${{ item.get_total_price }}</span>
+              </div>
+              {% if item.chef_instructions %}
+                <div class="item-instructions">Note: {{ item.chef_instructions }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  
+  <!-- Totals -->
+  <div class="section totals">
+    <div class="row">
+      <span class="label">Subtotal:</span>
+      <span>${{ receipt.payment.subtotal }}</span>
+    </div>
+    <div class="row">
+      <span class="label">Tax:</span>
+      <span>${{ receipt.payment.tax }}</span>
+    </div>
+    <div class="row">
+      <span class="label">Gratuity:</span>
+      <span>${{ receipt.payment.gratuity }}</span>
+    </div>
+    <div class="row total-line">
+      <span class="label">TOTAL PAID:</span>
+      <span>${{ receipt.payment.total }}</span>
+    </div>
+  </div>
+  
+  <!-- Payment Info -->
+  <div class="section">
+    <div class="row">
+      <span class="label">Payment Method:</span>
+      <span>{{ receipt.payment.get_method_display }}</span>
+    </div>
+    {% if receipt.payment.transaction_id %}
+    <div class="row">
+      <span class="label">Transaction ID:</span>
+      <span>{{ receipt.payment.transaction_id }}</span>
+    </div>
+    {% endif %}
+  </div>
+  
+  <!-- Footer -->
+  <div class="footer">
+    <p>━━━━━━━━━━━━━━━━━━━━━━━━━━</p>
+    <p>Please come again!</p>
+    <p>www.restaurantpos.com</p>
+  </div>
+</body>
+</html>

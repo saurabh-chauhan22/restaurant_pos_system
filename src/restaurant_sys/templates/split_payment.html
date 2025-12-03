@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Split Payment — Restaurant Management System{% endblock %}
+
+{% block page_hero %}
+<div class="page-hero">
+  <h1 class="display-6"><i class="fas fa-money-bill-wave me-2"></i>Split Payment</h1>
+  <p class="lead mb-0">Split bill across multiple payment methods</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card card-clean shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h6 class="mb-0"><i class="fas fa-file-invoice-dollar me-2"></i>Split Payment Details</h6>
+        </div>
+        <div class="card-body">
+          <form method="post" id="splitPaymentForm">
+            {% csrf_token %}
+            
+            {% if messages %}
+              {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                  {% if 'safe' in message.tags %}
+                    {{ message|safe }}
+                  {% else %}
+                    {{ message }}
+                  {% endif %}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+            
+            <!-- Customer and Orders Selection -->
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="{{ form.customer.id_for_label }}" class="form-label">Customer</label>
+                {{ form.customer }}
+                {% if form.customer.errors %}
+                  <div class="text-danger">{{ form.customer.errors }}</div>
+                {% endif %}
+              </div>
+              <div class="col-md-6">
+                <label for="{{ form.split_count.id_for_label }}" class="form-label">Number of Payments</label>
+                {{ form.split_count }}
+                {% if form.split_count.errors %}
+                  <div class="text-danger">{{ form.split_count.errors }}</div>
+                {% endif %}
+              </div>
+            </div>
+            
+            <!-- Orders Selection -->
+            <div class="mb-3">
+              <label class="form-label">{{ form.orders.label }}</label>
+              <div id="ordersContainer">
+                {% for order in form.orders %}
+                  <div class="form-check">
+                    {{ order.tag }}
+                    <label class="form-check-label" for="{{ order.id_for_label }}">
+                      {{ order.choice_label }}
+                    </label>
+                  </div>
+                {% endfor %}
+              </div>
+              {% if form.orders.errors %}
+                <div class="text-danger">{{ form.orders.errors }}</div>
+              {% endif %}
+            </div>
+            
+            <hr>
+            
+            <!-- Bill Summary -->
+            <div class="row mb-3">
+              <div class="col-md-4">
+                <label for="{{ form.subtotal.id_for_label }}" class="form-label">Subtotal</label>
+                {{ form.subtotal }}
+              </div>
+              <div class="col-md-4">
+                <label for="{{ form.tax.id_for_label }}" class="form-label">Tax</label>
+                {{ form.tax }}
+              </div>
+              <div class="col-md-4">
+                <label for="{{ form.gratuity.id_for_label }}" class="form-label">Gratuity</label>
+                {{ form.gratuity }}
+              </div>
+            </div>
+            
+            <div class="alert alert-info">
+              <strong>Total Bill:</strong> $<span id="totalBill">0.00</span>
+            </div>
+            
+            <hr>
+            
+            <!-- Split Payment Fields (dynamically generated) -->
+            <h6 class="mb-3">Payment Breakdown</h6>
+            <div id="splitPaymentsContainer"></div>
+            
+            <div class="d-flex justify-content-between mt-4">
+              <a href="{% url 'payments' %}" class="btn btn-outline-secondary btn-pill">
+                <i class="fas fa-arrow-left me-1"></i> Back
+              </a>
+              <button type="submit" class="btn btn-success btn-pill">
+                <i class="fas fa-check me-1"></i> Process Split Payment
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Right side help panel -->
+    <div class="col-lg-4">
+      <div class="card card-clean shadow-sm">
+        <div class="card-header bg-info text-white">
+          <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>How It Works</h6>
+        </div>
+        <div class="card-body">
+          <ol class="small">
+            <li>Select the customer and their orders</li>
+            <li>Choose how many payments to split into (2-4)</li>
+            <li>Enter tax and gratuity</li>
+            <li>For each payment, specify:
+              <ul>
+                <li>Amount</li>
+                <li>Payment method</li>
+                <li>Transaction ID (optional)</li>
+              </ul>
+            </li>
+            <li>Ensure split amounts equal the total bill</li>
+            <li>Submit to process all payments</li>
+          </ol>
+          <div class="alert alert-warning small mt-3">
+            <strong>Note:</strong> Each payment method will generate a separate receipt.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const splitCountInput = document.getElementById('{{ form.split_count.id_for_label }}');
+  const splitContainer = document.getElementById('splitPaymentsContainer');
+  const subtotalInput = document.getElementById('{{ form.subtotal.id_for_label }}');
+  const taxInput = document.getElementById('{{ form.tax.id_for_label }}');
+  const gratuityInput = document.getElementById('{{ form.gratuity.id_for_label }}');
+  const totalBillSpan = document.getElementById('totalBill');
+  
+  const paymentMethods = [
+    {value: 'cash', label: 'Cash'},
+    {value: 'credit_card', label: 'Credit Card'},
+    {value: 'debit_card', label: 'Debit Card'},
+    {value: 'mobile_payment', label: 'Mobile Payment'}
+  ];
+  
+  function updateTotalBill() {
+    const subtotal = parseFloat(subtotalInput.value) || 0;
+    const tax = parseFloat(taxInput.value) || 0;
+    const gratuity = parseFloat(gratuityInput.value) || 0;
+    const total = subtotal + tax + gratuity;
+    totalBillSpan.textContent = total.toFixed(2);
+    return total;
+  }
+  
+  function generateSplitFields() {
+    const count = parseInt(splitCountInput.value) || 2;
+    const total = updateTotalBill();
+    const perPayment = (total / count).toFixed(2);
+    
+    splitContainer.innerHTML = '';
+    
+    for (let i = 1; i <= count; i++) {
+      const paymentDiv = document.createElement('div');
+      paymentDiv.className = 'card mb-3';
+      paymentDiv.innerHTML = `
+        <div class="card-body">
+          <h6 class="card-title">Payment #${i}</h6>
+          <div class="row">
+            <div class="col-md-4">
+              <label class="form-label">Amount</label>
+              <input type="number" name="payment_${i}_amount" class="form-control split-amount" 
+                     step="0.01" min="0" value="${perPayment}" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Method</label>
+              <select name="payment_${i}_method" class="form-select" required>
+                <option value="">Select method...</option>
+                ${paymentMethods.map(m => `<option value="${m.value}">${m.label}</option>`).join('')}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Transaction ID</label>
+              <input type="text" name="payment_${i}_transaction_id" class="form-control" 
+                     placeholder="Optional">
+            </div>
+          </div>
+        </div>
+      `;
+      splitContainer.appendChild(paymentDiv);
+    }
+  }
+  
+  // Initialize
+  generateSplitFields();
+  
+  // Update on changes
+  splitCountInput.addEventListener('change', generateSplitFields);
+  subtotalInput.addEventListener('input', updateTotalBill);
+  taxInput.addEventListener('input', function() {
+    updateTotalBill();
+    generateSplitFields();
+  });
+  gratuityInput.addEventListener('input', function() {
+    updateTotalBill();
+    generateSplitFields();
+  });
+  
+  // Calculate subtotal from selected orders
+  const orderCheckboxes = document.querySelectorAll('.order-checkbox');
+  orderCheckboxes.forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+      // Extract price from label (if needed)
+      // For now, you'll need to pass order subtotals via data attributes
+      updateTotalBill();
+      generateSplitFields();
+    });
+  });
+});
+</script>
+
+{% endblock %}
