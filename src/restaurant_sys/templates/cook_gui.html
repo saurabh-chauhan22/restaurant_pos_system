@@ -158,3 +158,12 @@
 
 </div>
 {% endblock %}
+
+{% block extra_js %}
+<script>
+  // Auto-refresh every 10 seconds to show new orders
+  setInterval(function() {
+    location.reload();
+  }, 10000);
+</script>
+{% endblock %}
