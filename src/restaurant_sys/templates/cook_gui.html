@@ -158,3 +158,11 @@
 
 </div>
 {% endblock %}
+
+{% block extra_js %}
+<script>
+  setInterval(function() {
+    location.reload();
+  }, 10000);
+</script>
+{% endblock %}
