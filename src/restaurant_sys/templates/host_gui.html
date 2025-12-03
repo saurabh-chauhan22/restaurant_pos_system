@@ -155,34 +155,34 @@
                     </div>
                   </div>
 
-                  <div class="table-actions">
+                  <div class="table-actions" style="position: absolute !important; top: -2px !important; right: 5px !important; display: flex !important; gap: 3px !important; opacity: 1 !important; z-index: 100 !important;">
                     {% if not table.is_deleted %}
-                      <button class="btn btn-sm btn-outline-primary"
+                      <button class="btn btn-sm btn-outline-primary" style="padding: 2px 5px !important; font-size: 9px !important; line-height: 1.2 !important;"
                               hx-get="{% url 'tables:table_edit_form' table.pk %}"
                               hx-target="#editTableModal .modal-body"
                               hx-trigger="click"
                               data-bs-toggle="modal"
                               data-bs-target="#editTableModal"
                               title="Edit Table">
-                        <i class="fas fa-pen"></i>
+                        <i class="fas fa-pen" style="font-size: 9px !important; vertical-align: baseline !important;"></i>
                       </button>
                       {% if table.status != 'Seated' %}
-                        <button class="btn btn-sm btn-outline-danger"
+                        <button class="btn btn-sm btn-outline-danger" style="padding: 2px 5px !important; font-size: 9px !important; line-height: 1.2 !important;"
                                 hx-delete="{% url 'tables:table_delete' table.pk %}"
                                 hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
                                 hx-confirm="Remove Table {{ table.pk }}?"
                                 hx-on::after-request="if(event.detail.successful) { location.reload(); }"
                                 title="Delete Table">
-                          <i class="fas fa-trash"></i>
+                          <i class="fas fa-trash" style="font-size: 9px !important; vertical-align: baseline !important;"></i>
                         </button>
                       {% endif %}
                     {% else %}
-                      <button class="btn btn-sm btn-success"
+                      <button class="btn btn-sm btn-success" style="padding: 2px 6px !important; font-size: 9px !important; line-height: 1.2 !important;"
                               hx-post="{% url 'tables:table_restore' table.pk %}"
                               hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
                               hx-confirm="Restore Table {{ table.pk }}?"
                               hx-on::after-request="if(event.detail.successful) { location.reload(); }">
-                        <i class="fas fa-rotate-left me-1"></i>Restore
+                        <i class="fas fa-rotate-left me-1" style="font-size: 9px !important; vertical-align: baseline !important;"></i>Restore
                       </button>
                     {% endif %}
                   </div>
