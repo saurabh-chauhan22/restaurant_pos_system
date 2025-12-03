@@ -1,4 +1,4 @@
-# Python
+# Byte-compiled / cache files
 __pycache__/
 *.py[cod]
 *$py.class
@@ -47,45 +47,7 @@ htmlcov/
 *.py,cover
 
 # Virtual environments
-venv/
-env/
-ENV/
-env.bak/
-venv.bak/
-.venv
+.venv/
 
-# IDEs
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
-.cursor/
-
-# Environment variables
-.env
-.env.local
-.env.*.local
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# pyenv
-.python-version
-
-# Celery
-celerybeat-schedule
-celerybeat.pid
-
-# Selenium
-*.crx
-chromedriver
-geckodriver
-
-# Project specific
-*.conf
-!pytest.ini
-logs/
-*.log
-
+# pytest cache
+.pytest_cache/

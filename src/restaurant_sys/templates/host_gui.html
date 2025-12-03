@@ -293,6 +293,9 @@
         e.target.value = out;
       });
     }
+    document.body.addEventListener('tablesChanged', function() {
+      location.reload();
+    });
   });
 </script>
 {% endblock %}
