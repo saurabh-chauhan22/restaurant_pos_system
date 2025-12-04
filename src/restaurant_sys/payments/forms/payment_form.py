@@ -59,8 +59,9 @@ class PaymentForm(forms.ModelForm):
 
         # Only show customers currently seated at tables
         self.fields['customer'].queryset = Customer.objects.filter(
-            customer_table_no__isnull=False
-        ).select_related('customer_table_no').order_by('customer_name')
+            customer_table_no__isnull=False,
+            order__order_payment__isnull=True  # order has no payment link
+        ).select_related('customer_table_no').distinct().order_by('customer_name')
 
         # If customer is selected (either from POST data or instance)
         customer_id = None
