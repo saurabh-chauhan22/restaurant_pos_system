@@ -1,149 +1,116 @@
+
 # Restaurant POS System Documentation
 
 ## Overview
-The Restaurant POS System is a Django-based application that centralizes day-to-day restaurant operations such as table management, order tracking, payments, reporting, and role-based access control. The project is aimed at providing a modular foundation that teams can extend with production-grade workflows, integrations, and user interfaces.
+Web-based restaurant operations app built on Django. Supports table management, ordering, payments, and role-based access (host, waiter, chef, manager, owner, admin). This document summarizes setup and test coverage for the current develop branch.
+
+## Features
+- Table management: host views/marks tables ready/seated/occupied with auto-refresh on changes.
+- Ordering: waiter creates multi-item orders with cooking preferences/special instructions; statuses flow to kitchen.
+- Kitchen: chef board to mark orders in progress/ready and notify waiters.
+- Payments: unpaid orders by customer, selectable, subtotal/tax/tip calculation, payment linkage, stats and recent payments.
+- Menu management: manager adds/edits/deletes menu items; inventory CRUD.
+- Staff/roles: manager/owner dashboards; owner KPIs; role-based nav and permissions.
+- Seed utilities: populate comprehensive menu and sample inventory.
+- Config management: shared `.conf` parser with validation command.
 
 ## Tech Stack
-- Python 3.11+ (compatible with Django 5.x)
+- Python 3.11+ (tested with 3.13)
 - Django 5.2
-- Django REST Framework (installed, not yet leveraged)
-- PostgreSQL / SQLite (configurable via `.conf` file)
-- Bootstrap 5 via `django-bootstrap5`
-- Role management via `django-role-permissions`
+- PostgreSQL preferred (SQLite acceptable for local)
+- Bootstrap 5 (`django-bootstrap5`)
+- `django-role-permissions` for roles
+- Selenium + `webdriver-manager` for E2E tests
 
-## Repository Layout
+## Repository Layout (key paths)
 ```
 restaurant_pos_system/
-+-- LICENSE
-+-- README.md
-+-- DOCUMENTATION.md         # this guide
-+-- src/
-    +-- restaurant_sys/
-        +-- manage.py
-        +-- requirements_dev.txt
-        +-- authentication/      # custom user + role definitions
-        +-- config/              # configuration loader & helpers
-        +-- dashboard/           # default landing page
-        +-- menu/                # menu views & models
-        +-- orders/              # order, customer, inventory data models
-        +-- payments/            # payment tracking
-        +-- reports/             # receipt model
-        +-- tables/              # dining table models
-        +-- static/              # global CSS assets
-        +-- templates/           # shared UI layout & role mockups
+├ src/
+│ ├ restaurant_sys/
+│ │ ├ manage.py, settings.py, requirements_dev.txt
+│ │ ├ authentication/    # Employee model, profiles, shifts, roles
+│ │ ├ dashboard/         # home, host, waiter, manager, chef, owner views
+│ │ ├ menu/              # menu item models/forms
+│ │ ├ orders/            # orders, customers, inventory, order items
+│ │ ├ payments/          # payments and order-payment links
+│ │ ├ reports/           # receipts
+│ │ ├ tables/            # dining tables
+│ │ ├ config/            # .conf parser, setup script, logging
+│ │ ├ management/commands/check_config.py
+│ │ ├ static/            # CSS/JS
+│ │ └ templates/         # shared layout and role UIs
+├ tests/                 # unit, integration, e2e, page_objects
+└ docs/                  # documentation assets
 ```
 
-## Key Features
-- Custom `Employee` user model with extended profile and shift management.
-- Role-based permission matrix for hosts, waiters, chefs, managers, owners, and admins.
-- Modular Django apps for menu items, orders, payments, tables, and reporting.
-- Configurable environment, database, logging, and security settings via `.conf` files.
-- Starter templates for staff-facing dashboards (host, waiter, cook) and shared styling.
-- Configuration management command (`python manage.py check_config`) to audit settings.
+## Setup (local)
+1) Clone and create venv
+```
+git clone https://github.com/saurabh-chauhan22/restaurant_pos_system.git
+cd restaurant_pos_system
+python -m venv .venv
+.venv\Scripts\activate   # PowerShell/CMD
+```
+2) Install dependencies
+```
+pip install -r src/restaurant_sys/requirements_dev.txt
+```
+3) Configure and migrate
+```
+cd src/restaurant_sys
+python -m config.setup_config      # creates config/.conf and logs/
+python manage.py migrate
+```
+4) Optional seed data
+```
+python manage.py populate_comprehensive_menu
+python manage.py populate_sample_inventory
+```
+5) Create users
+```
+python manage.py createsuperuser
+# or via shell assign roles: rolepermissions.assign_role(user, "manager"), etc.
+```
+6) Run server
+```
+python manage.py runserver 0.0.0.0:8000
+```
+Access http://127.0.0.1:8000/ (or your host IP).
 
-## Getting Started
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/saurabh-chauhan22/restaurant_pos_system.git
-   cd restaurant_pos_system
-   ```
-2. **Create and activate a virtual environment**
-   ```bash
-   python -m venv .venv
-   .venv\Scripts\activate      # PowerShell/CMD
-   # source .venv/bin/activate  # macOS/Linux
-   ```
-3. **Install dependencies**
-   ```bash
-   pip install -r src/restaurant_sys/requirements_dev.txt
-   ```
-4. **Configure django setting variables**
-   ```bash
-   cd src/restaurant_sys
-   python -m config.setup_config      # creates config/.conf and logs/
-   ```
-   Update `config/.conf` with database credentials, allowed hosts, and email settings.
-5. **Apply database migrations**
-   ```bash
-   python manage.py makemigrations
-   
-   python manage.py migrate
-   ```
-6. **Create a superuser**
-   ```bash
-   python manage.py createsuperuser
-   ```
-7. **Run the application**
-   ```bash
-   python manage.py runserver
-   ```
-   Access the dashboard at http://127.0.0.1:8000/.
+## Configuration
+- Config files live in `src/restaurant_sys/config/.conf` (generated by `setup_config`).
+- Validate config:
+```
+python manage.py check_config [--section SECTION] [--validate]
+```
+- Logging outputs to `config/logs/` (rotating file handler).
 
-## Configuration Management
-- Core configuration lives in `src/restaurant_sys/config/`.
-- Copy `.conf.example` to `.conf` (or run `python -m config.setup_config`).
-- Key getters in `config/config_parser.py` expose typed accessors for environment, database, logging, security, and development flags.
-- `settings.py` pulls from the shared parser for:
-  - `DEBUG`, `ALLOWED_HOSTS`, and secret key.
-  - Database connection details via `config.get_database_config()`.
-  - Rotating file logging setup from `config.get_logging_config()`.
-  - Session, CSRF, and password reset lifetimes through `config.get_security_config()`.
-  - Optional debug toolbar and SQL logging toggles with `get_development_config()`.
-- Validate configuration at any time with:
-  ```bash
-  python manage.py check_config [--section SECTION] [--validate]
-  ```
+## Tests
+- Scope: unit, integration, Selenium E2E.
+- Inventory: 44 Python test files; 46 direct `test_` functions plus class-based tests.
+- Coverage highlights:
+  - Unit: host/home views, permissions, payments forms/views.
+  - Integration: menu, table flow, order/payment flow, customer journey, role permissions.
+  - E2E: host/chef/waiter/manager/owner/payment/table management via page objects.
+- Run all tests:
+```
+python -m pytest
+```
+- Targeted runner:
+```
+python tests/run_targeted_tests.py
+```
 
-## Django Applications
-| App | Location | Purpose | Notable Models |
-| --- | --- | --- | --- |
-| `authentication` | `authentication/` | Custom user model, employee profiles, shifts, role definitions. | `Employee`, `EmployeeProfile`, `Shift` |
-| `dashboard` | `dashboard/` | Minimal landing page wired to the root URL. | � |
-| `menu` | `menu/` | Menu listing and placeholder view/template. | `MenuItems` |
-| `orders` | `orders/` | Order lifecycle, customers, and inventory models. | `Order`, `Customer`, `Inventory` |
-| `payments` | `payments/` | Tracks payments linked to tables and receipts. | `Payment` |
-| `reports` | `reports/` | Receipt model tying together orders, payments, and staff. | `Receipt` |
-| `tables` | `tables/` | Dining table definitions and status enum. | `Tables` |
+## Roles (authentication/roles.py)
+- Host: view/mark tables.
+- Waiter: host capabilities plus take/modify orders, refills, payments.
+- Chef: kitchen board, mark in-progress/ready.
+- Manager: waiter+chef plus staff/menu management, dashboard, create accounts.
+- Owner: manager plus manage managers and view reports.
+- Admin: owner plus server maintenance (superuser).
 
-## Data Model Highlights
-- **Employee Domain (`authentication/models/`):**
-  - `Employee` extends `AbstractUser` and adds phone number validation (`+999999999` format).
-  - `EmployeeProfile` stores roles, banking, hire date, and activation flags.
-  - `Shift` maps employees to dated time slots and job descriptions.
-- **Menu (`menu/models/menuItems.py`):** Maintains inventory-facing details like price, category, stock, and order quantity counters.
-- **Orders (`orders/models/order.py`):** Connects tables, customers, assigned employees, and menu items with status tracking (`OrderStatusEnum`).
-- **Payments (`payments/models/payment.py`):** Records payment method, financial breakdown, and table association.
-- **Reports (`reports/models/receipt.py`):** Aggregates customers, staff, and payments into single receipts for auditing.
-- **Tables (`tables/models/tables.py`):** Enumerates table states (`Ready`, `Seated`, `Cleaned`, `Closed`) for floor management.
-
-## Roles & Permissions
-Defined in `authentication/roles.py` using `django-role-permissions`:
-- **Host:**  view open tables, and update table status.
-- **Waiter:** order entry, modification, refills, and payments.
-- **Chef:** Kitchen views with order prioritization and completion controls.
-- **Manager:** All permissions of Host, Waiter, Chef and in addition, workforce and menu management.
-- **Owner:** Manager capabilities plus high-level reporting and manager administration.
-- **Admin:** Full system access, including server maintenance utilities. (Superuser)
-
-Assign roles via `rolepermissions.assign_role(user, "manager")` or the admin site once role hooks are configured.
-
-
-## Management Utilities
-- `python manage.py check_config` (from `management/commands/check_config.py`) surfaces configuration sections, masks sensitive values, and offers validation mode.
-- `config/setup_config.py` bootstraps `.conf`, generates a secure Django secret key, and prepares logging directories.
-
-
-## Known Gaps & Next Steps
-- Data migrations are not present; generate initial migrations before deploying.
-- Several templates and views are stub implementations and require real business logic.
-- `Orders` currently links a single menu item per order; consider refactoring to support multiple line items.
-- `Tables.__str__` references non-existent attributes (`self.Table_id`); update to lowercase field names before usage.
-- `base.html`, management command output, and config scripts contain stray non-ASCII glyphs from copied console art; clean up for consistent rendering.
-- `requirements_dev.txt` includes duplicate dependencies (e.g., `django-debug-toolbar`); deduplicate and consider a separate production requirements file.
-
-## Additional Resources
-- Django Documentation: https://docs.djangoproject.com/en/5.2/
-- Django Role Permissions: https://github.com/vintasoftware/django-role-permissions
-- Deployment Checklist: https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
-
-Use this guide as a living document and expand sections as new features and workflows are implemented.
+## Notes
+- Payments: customer selection loads unpaid orders; taxes computed client-side.
+- Routes: manager orders use `dashboard:manager_orders`; owner dashboard at `/owner/` (nav link visible for owner role).
+- Ensure DB and users exist before running integration/E2E suites; test usernames should avoid collisions on shared databases.
+- Templates align to the current develop layout (home hero, owner nav link, corrected menu/orders links).
